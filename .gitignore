@@ -1,0 +1,5 @@
+includes/config.local.php
+uploads/private/
+uploads/registrations/*/
+uploads/announcements/
+database/demo-logins.txt

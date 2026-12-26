@@ -1,0 +1,9 @@
+# Uploaded files are data: never run them as code.
+RewriteEngine On
+RewriteRule ^(private|registrations)(/|$) - [F]
+<FilesMatch "\.(?i:php\d?|phtml|phar|pht|cgi|pl|py|sh|htaccess|html?|svg|js)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "\.json$">
+    Require all denied
+</FilesMatch>

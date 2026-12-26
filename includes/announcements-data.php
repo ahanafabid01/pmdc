@@ -7,20 +7,7 @@ if (!defined('DB_NAME')) {
     require_once __DIR__ . '/config.php';
 }
 
-function pmdc_announcements_db() {
-    static $pdo = null;
-    if ($pdo) return $pdo;
-    try {
-        $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-        $pdo = new PDO($dsn, DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
-    } catch (PDOException $e) {
-        return null;
-    }
-    return $pdo;
-}
+function pmdc_announcements_db() { return db(); }
 
 function pmdc_generate_slug($title) {
     $slug = strtolower(trim($title));
@@ -29,10 +16,16 @@ function pmdc_generate_slug($title) {
     return trim($slug, '-');
 }
 
+/** Bangla titles leave an empty slug, so those notices are linked by id instead (NULL never collides). */
+function pmdc_unique_slug(string $title, int $id = 0): ?string {
+    $base = substr(pmdc_generate_slug($title), 0, 200);
+    if ($base === '' || ctype_digit($base)) return null;
+    for ($s = $base, $i = 2; q('SELECT 1 FROM pmdc_announcements WHERE slug = ? AND id <> ?', [$s, $id])->fetch(); $i++) $s = "$base-$i";
+    return $s;
+}
+
 function pmdc_announcements_init() {
     $db = pmdc_announcements_db();
-    if (!$db) return false;
-
     $check = $db->query("SHOW TABLES LIKE 'pmdc_announcements'");
     if ($check && $check->rowCount() > 0) {
         $check_col = $db->query("SHOW COLUMNS FROM pmdc_announcements LIKE 'slug'");
@@ -41,7 +34,7 @@ function pmdc_announcements_init() {
             $rows = $db->query("SELECT id, title FROM pmdc_announcements")->fetchAll();
             $upd = $db->prepare("UPDATE pmdc_announcements SET slug = ? WHERE id = ?");
             foreach ($rows as $r) {
-                $upd->execute([pmdc_generate_slug($r['title']), $r['id']]);
+                $upd->execute([pmdc_unique_slug($r['title'], (int)$r['id']), $r['id']]);
             }
         }
         return true;
@@ -69,30 +62,12 @@ function pmdc_announcements_init() {
     return true;
 }
 
-function pmdc_get_announcements() {
-    pmdc_announcements_init();
-    $db = pmdc_announcements_db();
-    if (!$db) return [];
-
-    $stmt = $db->query("SELECT * FROM pmdc_announcements ORDER BY date DESC, created_at DESC");
-    $rows = $stmt->fetchAll();
-    
-    foreach ($rows as &$row) {
-        if ($row['attachment']) {
-            $row['attachment'] = json_decode($row['attachment'], true);
-        } else {
-            $row['attachment'] = null;
-        }
-    }
-    return $rows;
-}
-
 function pmdc_get_published_announcements() {
     pmdc_announcements_init();
     $db = pmdc_announcements_db();
     if (!$db) return [];
 
-    $stmt = $db->query("SELECT * FROM pmdc_announcements WHERE published = 1 ORDER BY date DESC, created_at DESC");
+    $stmt = $db->query("SELECT * FROM pmdc_announcements WHERE published = 1 AND audience = 'public' AND date <= CURDATE() ORDER BY date DESC, created_at DESC");
     $rows = $stmt->fetchAll();
     
     foreach ($rows as &$row) {
@@ -110,7 +85,7 @@ function pmdc_find_published_announcement_by_id($id) {
     $db = pmdc_announcements_db();
     if (!$db) return null;
 
-    $stmt = $db->prepare("SELECT * FROM pmdc_announcements WHERE id = ? AND published = 1 LIMIT 1");
+    $stmt = $db->prepare("SELECT * FROM pmdc_announcements WHERE id = ? AND published = 1 AND audience = 'public' AND date <= CURDATE() LIMIT 1");
     $stmt->execute([(int)$id]);
     $row = $stmt->fetch();
     
@@ -130,7 +105,7 @@ function pmdc_find_published_announcement_by_slug($slug) {
     $db = pmdc_announcements_db();
     if (!$db) return null;
 
-    $stmt = $db->prepare("SELECT * FROM pmdc_announcements WHERE slug = ? AND published = 1 LIMIT 1");
+    $stmt = $db->prepare("SELECT * FROM pmdc_announcements WHERE slug = ? AND published = 1 AND audience = 'public' AND date <= CURDATE() LIMIT 1");
     $stmt->execute([$slug]);
     $row = $stmt->fetch();
     
@@ -145,54 +120,11 @@ function pmdc_find_published_announcement_by_slug($slug) {
     return null;
 }
 
-// Admin API helper functions
-function pmdc_announcement_insert($data) {
-    pmdc_announcements_init();
-    $db = pmdc_announcements_db();
-    if (!$db) return false;
-
-    $stmt = $db->prepare("INSERT INTO pmdc_announcements (title, slug, category, category_label, badge_label, badge_class, date, author, published, body, attachment) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-    $published = $data['published'] ? 1 : 0;
-    
-    $attachment = null;
-    if (isset($data['attachment']) && is_array($data['attachment'])) {
-        $attachment = json_encode($data['attachment']);
-    }
-
-    $slug = pmdc_generate_slug($data['title']);
-
-    return $stmt->execute([
-        $data['title'], $slug, $data['category'], $data['category_label'], $data['badge_label'], $data['badge_class'], 
-        $data['date'], $data['author'], $published, $data['body'], $attachment
-    ]);
+function notice_url(array $n): string { return BASE_URL . '/announcement/' . ($n['slug'] ?: $n['id']); }
+function notice_kind(string $c): string {
+    return ['academic' => t('একাডেমিক', 'Academic'), 'admission' => t('ভর্তি', 'Admission'), 'event' => t('অনুষ্ঠান', 'Event')][$c] ?? t('নোটিশ', 'Notice');
 }
-
-function pmdc_announcement_update($id, $data) {
-    pmdc_announcements_init();
-    $db = pmdc_announcements_db();
-    if (!$db) return false;
-
-    $stmt = $db->prepare("UPDATE pmdc_announcements SET title=?, slug=?, category=?, category_label=?, badge_label=?, badge_class=?, date=?, author=?, published=?, body=?, attachment=? WHERE id=?");
-    $published = $data['published'] ? 1 : 0;
-
-    $attachment = null;
-    if (isset($data['attachment']) && is_array($data['attachment'])) {
-        $attachment = json_encode($data['attachment']);
-    }
-
-    $slug = pmdc_generate_slug($data['title']);
-
-    return $stmt->execute([
-        $data['title'], $slug, $data['category'], $data['category_label'], $data['badge_label'], $data['badge_class'], 
-        $data['date'], $data['author'], $published, $data['body'], $attachment, (int)$id
-    ]);
-}
-
-function pmdc_announcement_delete($id) {
-    pmdc_announcements_init();
-    $db = pmdc_announcements_db();
-    if (!$db) return false;
-
-    $stmt = $db->prepare("DELETE FROM pmdc_announcements WHERE id = ?");
-    return $stmt->execute([(int)$id]);
-}
+/** Rows of the notice list, used on the home page and the notices page. */
+function notice_rows(array $list): void { ?>
+<ul class="rows"><?php foreach ($list as $n): ?><li class="notice" data-kind="<?= h($n['category']) ?>"><a href="<?= h(notice_url($n)) ?>"><time datetime="<?= h($n['date']) ?>"><?= ldate($n['date'], date('Y') === substr($n['date'], 0, 4) ? 'j F' : 'j F Y') ?></time><b><?= h($n['title']) ?></b><small><?= h(notice_kind($n['category'])) ?></small></a></li><?php endforeach; ?></ul>
+<?php }

@@ -1,99 +1,66 @@
 Options -Indexes
+ErrorDocument 404 "Page not found"
 RewriteEngine On
-RewriteBase /pmdc/
 
-# Let real files and folders through (CSS, JS, images, uploads)
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
+# Never serve code internals, notes or repository data
+RewriteRule ^(includes|database|tests)(/|$) - [F]
+RewriteRule (^|/)\.(?!well-known) - [F]
+RewriteRule \.(md|sql|log|bak)$ - [F,NC]
+
+# Remove a trailing slash. Works in a subfolder and at a domain root.
+RewriteCond %{REQUEST_METHOD} GET
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} ^(.+)/$
+RewriteRule ^ %1 [R=301,L]
+
+# Real files (CSS, JS, images)
+RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^ - [L]
 
-# Remove trailing slash (except root)
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)/$ /$1 [L,R=301]
-
-# =====================
-# PUBLIC PAGES
-# =====================
-
 RewriteRule ^$ index.php [L]
-RewriteRule ^about/?$ pages/about.php [L]
-RewriteRule ^contact/?$ pages/contact.php [L]
 
-# Programs
-RewriteRule ^hsc-program/?$ pages/hsc-program.php [L]
-RewriteRule ^degree-program/?$ pages/degree-program.php [L]
+# Public pages
+RewriteRule ^(about|contact|hsc-program|degree-program|teachers|gallery|results|privacy|terms)$ pages/$1.php [L]
+RewriteRule ^announcement$ pages/announcements.php [L]
+RewriteRule ^announcement/([0-9]+)$ pages/announcement-detail.php?id=$1 [L,QSA]
+RewriteRule ^announcement/([a-z0-9\-]+)$ pages/announcement-detail.php?slug=$1 [L,QSA]
+RewriteRule ^academic$ pages/academics.php [L]
+RewriteRule ^academic/calendar$ pages/academic-calendar.php [L]
+RewriteRule ^academic/rules$ pages/rules-regulation.php [L]
+RewriteRule ^academic/(hsc|degree)-form$ pages/form-fillup.php?type=$1 [L,QSA]
+RewriteRule ^academic/(holiday-list|class-routine|exam-routine|syllabus|uniform|student-instruction|admit-card)$ pages/$1.php [L]
+RewriteRule ^apply/(hsc|degree)$ pages/register.php?type=$1 [L,QSA]
+RewriteRule ^apply/status$ pages/apply-status.php [L]
+RewriteRule ^sitemap\.xml$ pages/sitemap.php [L]
+RewriteRule ^robots\.txt$ pages/sitemap.php?robots=1 [L]
 
-# Announcement
-RewriteRule ^announcement/?$ pages/announcements.php [L]
-RewriteRule ^announcement/([0-9]+)/?$ pages/announcement-detail.php?id=$1 [L]
-RewriteRule ^announcement/([a-z0-9\-]+)/?$ pages/announcement-detail.php?slug=$1 [L]
+# Accounts
+RewriteRule ^admin/login$ login [R=301,L]
+RewriteRule ^login$ pages/portal/portal-login.php [L]
+RewriteRule ^(logout|account|file)$ pages/portal/$1.php [L,QSA]
 
-# Teachers & Staff
-RewriteRule ^teachers/?$ pages/teachers.php [L]
+# Portals
+RewriteRule ^(admin|teacher|student)$ pages/portal/$1/index.php [L]
+RewriteRule ^(teacher|student)/notices$ pages/portal/notices.php [L]
+RewriteRule ^admin/staff$ pages/portal/admin/teacher.php [L]
+RewriteRule ^admin/announcement$ pages/portal/admin/announcements.php [L]
+RewriteRule ^admin/registration$ pages/portal/admin/registration.php [L,QSA]
+RewriteRule ^admin/registration-degree$ pages/portal/admin/registration.php?type=degree [L,QSA]
+RewriteRule ^admin/calendar$ pages/portal/admin/academic-calendar.php [L]
+RewriteRule ^admin/assign-teachers$ pages/portal/admin/assign_teachers.php [L]
+RewriteCond %{DOCUMENT_ROOT}%{REQUEST_URI} !-f
+RewriteRule ^(admin|teacher|student)/([a-z\-]+)$ pages/portal/$1/$2.php [L,QSA]
 
-# Gallery
-RewriteRule ^gallery/?$ pages/gallery.php [L]
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !/pages/portal/
+RewriteRule ^ pages/404.php [L]
 
-# Results
-RewriteRule ^results/?$ pages/results.php [L]
-
-# Academic Info
-RewriteRule ^academic/holiday-list/?$ pages/holiday-list.php [L]
-RewriteRule ^academic/calendar/?$ pages/academic-calendar.php [L]
-RewriteRule ^academic/class-routine/?$ pages/class-routine.php [L]
-RewriteRule ^academic/exam-routine/?$ pages/exam-routine.php [L]
-RewriteRule ^academic/syllabus/?$ pages/syllabus.php [L]
-RewriteRule ^academic/uniform/?$ pages/uniform.php [L]
-RewriteRule ^academic/rules/?$ pages/rules-regulation.php [L]
-RewriteRule ^academic/student-instruction/?$ pages/student-instruction.php [L]
-RewriteRule ^academic/admit-card/?$ pages/admit-card.php [L]
-RewriteRule ^academic/hsc-form/?$ pages/hsc-form-fillup.php [L]
-RewriteRule ^academic/degree-form/?$ pages/degree-form-fillup.php [L]
-RewriteRule ^academic/monitoring-committee/?$ pages/monitoring-committee.php [L]
-RewriteRule ^academic/guide-teachers/?$ pages/guide-teachers.php [L]
-
-# Apply / Registration
-RewriteRule ^apply/hsc/?$ pages/register-hsc.php [L]
-RewriteRule ^apply/degree/?$ pages/register-degree.php [L]
-
-# =====================
-# ADMIN PAGES
-# =====================
-
-RewriteRule ^admin/?$ pages/portal/admin/index.php [L]
-RewriteRule ^admin/login/?$ pages/portal/portal-login.php [L]
-RewriteRule ^admin/students/?$ pages/portal/admin/students.php [L]
-RewriteRule ^admin/results/?$ pages/portal/admin/results.php [L]
-RewriteRule ^admin/announcement/?$ pages/portal/admin/announcements.php [L]
-RewriteRule ^admin/contact-messages/?$ pages/portal/admin/contact-messages.php [L]
-RewriteRule ^admin/attendance/?$ pages/portal/admin/attendance.php [L]
-RewriteRule ^admin/staff/?$ pages/portal/admin/teacher.php [L]
-RewriteRule ^admin/gallery/?$ pages/portal/admin/gallery.php [L]
-RewriteRule ^admin/registration/?$ pages/portal/admin/registration-hsc.php [L]
-RewriteRule ^admin/registration-degree/?$ pages/portal/admin/registration-degree.php [L]
-RewriteRule ^admin/assign-teachers/?$ pages/portal/admin/assign_teachers.php [L]
-RewriteRule ^admin/academics/?$ pages/portal/admin/academics.php [L]
-RewriteRule ^admin/holiday-list/?$ pages/portal/admin/academics.php [L]
-RewriteRule ^admin/calendar/?$ pages/portal/admin/academic-calendar.php [L]
-RewriteRule ^admin/class-routine/?$ pages/portal/admin/academics.php [L]
-RewriteRule ^admin/exam-routine/?$ pages/portal/admin/academics.php [L]
-RewriteRule ^admin/syllabus/?$ pages/portal/admin/academics.php [L]
-RewriteRule ^admin/uniform/?$ pages/portal/admin/academics.php [L]
-RewriteRule ^admin/rules/?$ pages/portal/admin/academics.php [L]
-RewriteRule ^admin/student-instruction/?$ pages/portal/admin/academics.php [L]
-RewriteRule ^admin/admit-card/?$ pages/portal/admin/academics.php [L]
-RewriteRule ^admin/hsc-form/?$ pages/portal/admin/registration-hsc.php [L]
-RewriteRule ^admin/monitoring-committee/?$ pages/portal/admin/academics.php [L]
-RewriteRule ^admin/guide-teachers/?$ pages/portal/admin/teacher.php [L]
-
-# =====================
-# TEACHER PAGES
-# =====================
-RewriteRule ^teacher/?$ pages/portal/teacher/index.php [L]
-RewriteRule ^teacher/attendance/?$ pages/portal/teacher/attendance.php [L]
-RewriteRule ^teacher/grades/?$ pages/portal/teacher/grades.php [L]
-
-# =====================
-# 404 FALLBACK
-# =====================
-RewriteRule ^(.*)$ pages/404.php [L]
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+# Asset URLs carry a version, so browsers can keep them
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|woff2|jpg|jpeg|png|webp|svg)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>

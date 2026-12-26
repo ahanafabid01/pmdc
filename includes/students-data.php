@@ -6,19 +6,7 @@
 require_once __DIR__ . '/config.php';
 
 /* ── DB connection ──────────────────────────────────────────────────── */
-function pmdc_students_db() {
-    static $pdo = null;
-    if ($pdo) return $pdo;
-    try {
-        $pdo = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4', DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
-    } catch (PDOException $e) {
-        return null;
-    }
-    return $pdo;
-}
+function pmdc_students_db() { return db(); }
 
 /* ── Ensure table exists ────────────────────────────────────────────── */
 function pmdc_students_init() {
@@ -72,72 +60,3 @@ function pmdc_students_init() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
     return true;
 }
-
-/* ── CRUD Operations ────────────────────────────────────────────────── */
-
-function pmdc_get_all_students() {
-    $db = pmdc_students_db();
-    if (!$db) return [];
-    // Format column names to match the camelCase used in JS if needed,
-    // but we can also just fetch and map in api-students.php
-    $stmt = $db->query("SELECT * FROM students ORDER BY added_date DESC, id DESC");
-    return $stmt->fetchAll();
-}
-
-function pmdc_add_student($data) {
-    $db = pmdc_students_db();
-    if (!$db) return false;
-    
-    $sql = "INSERT INTO students (
-        id, name, initials, roll, regno, year, academic_group, program_type, program_id, optional_subject, fourth_subject, section, session, institution,
-        dob, gender, religion, blood_group, nid, birth_cert,
-        phone, email, present_addr, permanent_addr,
-        father_name, father_nid, father_phone, father_occ,
-        mother_name, mother_nid, mother_phone, mother_occ,
-        guardian_name, guardian_phone, guardian_rel,
-        photo_url, color, added_date
-    ) VALUES (
-        :id, :name, :initials, :roll, :regno, :year, :academic_group, :program_type, :program_id, :optional_subject, :fourth_subject, :section, :session, :institution,
-        :dob, :gender, :religion, :blood_group, :nid, :birth_cert,
-        :phone, :email, :present_addr, :permanent_addr,
-        :father_name, :father_nid, :father_phone, :father_occ,
-        :mother_name, :mother_nid, :mother_phone, :mother_occ,
-        :guardian_name, :guardian_phone, :guardian_rel,
-        :photo_url, :color, :added_date
-    )";
-    $stmt = $db->prepare($sql);
-    return $stmt->execute($data);
-}
-
-function pmdc_update_student($id, $data) {
-    $db = pmdc_students_db();
-    if (!$db) return false;
-    
-    $data['id'] = $id; // ensure ID matches
-    
-    $sql = "UPDATE students SET
-        name = :name, initials = :initials, roll = :roll, regno = :regno, year = :year, 
-        academic_group = :academic_group, program_type = :program_type, program_id = :program_id,
-        optional_subject = :optional_subject, fourth_subject = :fourth_subject,
-        section = :section, session = :session, institution = :institution,
-        dob = :dob, gender = :gender, religion = :religion, blood_group = :blood_group, 
-        nid = :nid, birth_cert = :birth_cert,
-        phone = :phone, email = :email, present_addr = :present_addr, permanent_addr = :permanent_addr,
-        father_name = :father_name, father_nid = :father_nid, father_phone = :father_phone, father_occ = :father_occ,
-        mother_name = :mother_name, mother_nid = :mother_nid, mother_phone = :mother_phone, mother_occ = :mother_occ,
-        guardian_name = :guardian_name, guardian_phone = :guardian_phone, guardian_rel = :guardian_rel,
-        photo_url = :photo_url, color = :color, added_date = :added_date
-        WHERE id = :id";
-    $stmt = $db->prepare($sql);
-    return $stmt->execute($data);
-}
-
-function pmdc_delete_student($id) {
-    $db = pmdc_students_db();
-    if (!$db) return false;
-    $stmt = $db->prepare("DELETE FROM students WHERE id = ?");
-    return $stmt->execute([$id]);
-}
-
-// Auto-init
-pmdc_students_init();

@@ -1,67 +1,17 @@
-﻿<?php
-$page       = 'student-instruction';
-$page_group = 'academic';
-$page_title = 'Student Instruction | Phulpur Mohila Degree College';
-$page_css   = 'academic.css';
-$base_path  = '../';
-$last_updated = 'May 31, 2026';
-
-$instructions = [
-    'Students must wear the prescribed uniform to college regularly. College uniform: white shalwar, white kamiz, navy blue orna, navy blue belt, white socks, white canvas shoes, white apron, and white scarf.',
-    'Attendance at internal or national assemblies is compulsory for all students, teachers, and staff.',
-    'Showing respect to the national flag is compulsory for everyone. When the national anthem begins, everyone must stand at attention wherever they are.',
-    'Keeping classrooms clean and well-arranged is the duty and responsibility of every student. Under no circumstances should shoes be worn on benches or the benches be made dirty.',
-    'Torn paper, tiffin waste, etc. must not be thrown anywhere. They must be disposed of in the bins placed in classrooms or corridors.',
-    'While in college dress or uniform, no improper or disorderly behavior outside the college is permitted. If anyone does so, the authority may take disciplinary action.',
-    'Every student must obtain an identity card and wear it around their neck.',
-    'Every 3 months, fees and other dues must be paid at the college office and a receipt collected.',
-    'If absent for 1 day without permission, the student must submit an application the following day with the guardian\'s signature and comments to the class teacher. Otherwise, they will lose their right to enter the classroom.',
-    'Results of the Half-Yearly, Year-Change, Pre-Test, and Test exams can be collected from the college. A student failing any subject in the Year-Change exam will not be promoted to Class XII, and a student failing even 1 subject in the Test Exam will not be permitted to fill the HSC form under any circumstances.',
-];
-
-include '../includes/header.php';
-?>
-
-    <section class="page-hero">
-        <div class="container ph-content">
-
-            <div class="ph-kicker reveal">
-                <span class="show-en">Academic Info</span>
-                <span class="show-bn">একাডেমিক তথ্য</span>
-            </div>
-            <h1 class="reveal">
-                <span class="show-en">Student Instruction</span>
-                <span class="show-bn">শিক্ষার্থী নির্দেশিকা</span>
-            </h1>
-            <p class="reveal">Important instructions for all students of Phulpur Mohila Degree College</p>
-        </div>
-    </section>
-
-    <div class="ai-page">
-        <div class="container">
-
-            <div class="ai-top-row">
-                <span class="ai-session-label"><i class="fas fa-info-circle"></i> Please read all instructions carefully</span>
-                <div class="ai-meta-row">
-                    <span class="ai-last-updated">Last Updated: <?php echo $last_updated; ?></span>
-                </div>
-            </div>
-
-            <div class="ai-content-section reveal" style="margin-bottom:32px;">
-                <h2><i class="fas fa-info-circle"></i> Student Instructions</h2>
-                <div class="ai-rule-list">
-                    <?php foreach ($instructions as $index => $instruction): ?>
-                    <div class="ai-rule-item">
-                        <div class="ai-rule-num"><?php echo $index + 1; ?></div>
-                        <div class="ai-rule-body">
-                            <div class="ai-rule-desc" style="color:var(--text);"><?php echo htmlspecialchars($instruction); ?></div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-<?php include '../includes/footer.php'; ?>
+<?php
+require_once '../includes/config.php';
+$page = 'student-instruction'; $title = t('শিক্ষার্থী নির্দেশিকা', 'Student guide');
+include '../includes/header.php'; ?>
+<ol class="steps"><?php foreach ([
+    t('নির্ধারিত পোশাকে নিয়মিত কলেজে আসতে হবে: সাদা সালোয়ার ও কামিজ, নেভি ব্লু ওড়না ও বেল্ট, সাদা মোজা, ক্যানভাস জুতা, অ্যাপ্রন ও স্কার্ফ।', 'Come to college regularly in uniform: white shalwar and kamiz, navy blue orna and belt, white socks, canvas shoes, apron and scarf.'),
+    t('কলেজের ও জাতীয় সমাবেশে শিক্ষার্থী, শিক্ষক ও কর্মচারী সবার উপস্থিতি বাধ্যতামূলক।', 'Attendance at college and national assemblies is compulsory for students, teachers and staff.'),
+    t('জাতীয় পতাকাকে সম্মান করতে হবে। জাতীয় সংগীত শুরু হলে যে যেখানে আছে সেখানেই সোজা হয়ে দাঁড়াবে।', 'Respect the national flag. When the national anthem begins, stand at attention wherever you are.'),
+    t('শ্রেণিকক্ষ পরিষ্কার ও গোছানো রাখা প্রত্যেকের দায়িত্ব। জুতা পায়ে বেঞ্চে ওঠা যাবে না।', 'Keeping classrooms clean is everyone\'s duty. No shoes on the benches.'),
+    t('ছেঁড়া কাগজ বা টিফিনের ময়লা শ্রেণিকক্ষ বা বারান্দার ঝুড়িতে ফেলতে হবে।', 'Put torn paper and tiffin waste in the bins in classrooms and corridors.'),
+    t('কলেজের পোশাকে কলেজের বাইরে অশোভন আচরণ করলে কর্তৃপক্ষ ব্যবস্থা নিতে পারে।', 'The college may take action over improper behaviour outside while in uniform.'),
+    t('পরিচয়পত্র সংগ্রহ করে গলায় ঝুলিয়ে রাখতে হবে।', 'Get your identity card and wear it around your neck.'),
+    t('প্রতি ৩ মাসে বেতন ও অন্যান্য পাওনা কলেজ অফিসে জমা দিয়ে রশিদ নিতে হবে।', 'Pay fees and other dues at the college office every 3 months and collect a receipt.'),
+    t('অনুমতি ছাড়া ১ দিন অনুপস্থিত থাকলে পরদিন অভিভাবকের স্বাক্ষর ও মন্তব্যসহ আবেদন শ্রেণিশিক্ষককে দিতে হবে। না দিলে ক্লাসে ঢোকা যাবে না।', 'After one day of absence without permission, give the class teacher an application signed by your guardian the next day. Without it you cannot enter the classroom.'),
+    t('বর্ষ পরিবর্তন পরীক্ষায় কোনো বিষয়ে ফেল করলে দ্বাদশ শ্রেণিতে ওঠা যাবে না। টেস্ট পরীক্ষায় এক বিষয়ে ফেল করলেও এইচএসসির ফরম পূরণ করা যাবে না।', 'Failing any subject in the Year-Change exam means no promotion to class XII. Failing even one subject in the Test exam means the HSC form cannot be filled up.'),
+] as $x): ?><li><?= h($x) ?></li><?php endforeach; ?></ol>
+<?php include '../includes/footer.php';

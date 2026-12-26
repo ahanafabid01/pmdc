@@ -1,20 +1,6 @@
-﻿<?php
-$page       = 'syllabus';
-$page_group = 'academic';
-$page_title = 'Syllabus | Phulpur Mohila Degree College';
-$page_css   = 'academic.css';
-$base_path  = '../';
-$last_updated = 'May 31, 2025';
-
-$years    = ['1st Year', '2nd Year'];
-$groups   = ['Science', 'Humanities', 'Business Studies', 'All Groups'];
-$examTypes= ['All Exams', 'Half-Yearly', 'Year-Change', 'Pre-Test', 'Test Exam'];
-
-$selYear  = $_GET['year']  ?? '2nd Year';
-$selGroup = $_GET['group'] ?? 'All Groups';
-$selExam  = $_GET['exam']  ?? 'All Exams';
-
-$allSyllabus = [
+<?php
+require_once '../includes/config.php';
+$all = [
     ['subject'=>'Bangla', 'year'=>'1st Year', 'group'=>'All', 'exam'=>'Half-Yearly', 'note'=>'বিজ্ঞানের প্রতি মেঘনাদ, সোনার তরী, বিদ্রোহী, প্রতিদান, সুচেতনা; অপরিচিতা, বিলাসী, গৃহ, আহ্বান, আমার পথ'],
     ['subject'=>'Bangla', 'year'=>'1st Year', 'group'=>'All', 'exam'=>'Year-Change', 'note'=>'তাহারেই পড়ে মনে, পদ্মা, আঠারো বছর বয়স, ফেব্রুয়ারি ১৯৬৯, আমি কিংবদন্তির কথা বলছি, নূরলদীনের কথা মনে পড়ে যায়, ছবি; বাঙালার নয়া লেখকদের প্রতি নিবেদন, মানব কল্যাণ, মাসি-পিসি, বায়ান্নার দিনগুলো, রেইনকোট, মহাজাগতিক কিউরেটর, নেকলেস'],
     ['subject'=>'Bangla', 'year'=>'2nd Year', 'group'=>'All', 'exam'=>'Pre-Test', 'note'=>'বাংলা উচ্চারণের নিয়ম ও উচ্চারণ লেখা, বানানের নিয়ম, শব্দ গঠন, শব্দ শ্রেণি, পারিভাষিক শব্দ/অনুবাদ, দিনলিপি, ভাষণ, প্রবন্ধরচনা: ৫টি'],
@@ -100,204 +86,21 @@ $allSyllabus = [
     ['subject'=>'Marketing / Production Management', 'year'=>'2nd Year', 'group'=>'Business Studies', 'exam'=>'Pre-Test', 'note'=>'অধ্যায় ০১, ০২, ০৫, ০৮, ০৯'],
     ['subject'=>'Marketing / Production Management', 'year'=>'2nd Year', 'group'=>'Business Studies', 'exam'=>'Test Exam', 'note'=>'পূর্ণ সিলেবাস'],
 ];
-
-// Determine visible exam columns based on year selection
-$examCols = ($selYear === '1st Year')  ? ['Half-Yearly', 'Year-Change']
-          : (($selYear === '2nd Year') ? ['Pre-Test', 'Test Exam']
-          : ['Half-Yearly', 'Year-Change', 'Pre-Test', 'Test Exam']);
-
-// Build subject × exam matrix (no exam filter — exams are columns)
-$matrixFiltered = array_filter($allSyllabus, function($s) use ($selYear, $selGroup) {
-    $yearMatch  = $selYear  === 'All Years' || $s['year'] === $selYear;
-    $groupMatch = $selGroup === 'All Groups' || $s['group'] === 'All' || $s['group'] === $selGroup;
-    return $yearMatch && $groupMatch;
-});
-$matrix = [];
-foreach ($matrixFiltered as $s) {
-    $matrix[$s['subject']][$s['exam']] = $s['note'];
-}
-
-include '../includes/header.php';
-?>
-
-    <section class="page-hero">
-        <div class="container ph-content">
-            <div class="ph-kicker reveal">
-                <span class="show-en">Academic Info</span>
-                <span class="show-bn">একাডেমিক তথ্য</span>
-            </div>
-            <h1 class="reveal">
-                <span class="show-en">Syllabus</span>
-                <span class="show-bn">পাঠ্যক্রম</span>
-            </h1>
-            <p class="reveal">Subject-wise syllabus coverage for each examination type</p>
-        </div>
-    </section>
-
-    <div class="ai-page">
-        <div class="container">
-
-            <div class="ai-top-row">
-                <span class="ai-session-label"><i class="fas fa-book-open"></i> Session: 2024-2025 - As per NCTB &amp; Dhaka Board</span>
-                <span class="ai-last-updated">Last Updated: <?php echo $last_updated; ?></span>
-            </div>
-
-            <!-- Filters: Year + Group only (Exam type shown as columns) -->
-            <form method="GET" class="ai-filter-bar" style="margin-bottom:24px;">
-                <label>Year</label>
-                <select name="year" class="ai-filter-select" onchange="this.form.submit()">
-                    <option value="All Years" <?php echo $selYear==='All Years'?'selected':''; ?>>All Years</option>
-                    <?php foreach($years as $y): ?>
-                    <option value="<?php echo $y; ?>" <?php echo $selYear===$y?'selected':''; ?>><?php echo $y; ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <div class="ai-filter-sep"></div>
-                <label>Group</label>
-                <select name="group" class="ai-filter-select" onchange="this.form.submit()">
-                    <?php foreach($groups as $g): ?>
-                    <option value="<?php echo $g; ?>" <?php echo $selGroup===$g?'selected':''; ?>><?php echo $g; ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </form>
-
-            <?php if (!empty($matrix)): ?>
-            <div class="syl-table-wrap reveal">
-                <table class="syl-table">
-                    <thead>
-                        <tr>
-                            <th class="syl-th-subject">Subject</th>
-                            <?php
-                            $colClasses = ['Half-Yearly'=>'half','Year-Change'=>'yearchange','Pre-Test'=>'pretest','Test Exam'=>'testexam'];
-                            $colIcons   = ['Half-Yearly'=>'fa-clock','Year-Change'=>'fa-sync-alt','Pre-Test'=>'fa-pen-nib','Test Exam'=>'fa-graduation-cap'];
-                            foreach($examCols as $col):
-                                $cls = $colClasses[$col] ?? 'other';
-                            ?>
-                            <th class="syl-th-exam syl-col-<?php echo $cls; ?>">
-                                <i class="fas <?php echo $colIcons[$col] ?? 'fa-file-alt'; ?>"></i>
-                                <?php echo htmlspecialchars($col); ?>
-                            </th>
-                            <?php endforeach; ?>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach($matrix as $subject => $exams): ?>
-                        <tr class="syl-row">
-                            <td class="syl-td-subject">
-                                <div class="syl-subject-name"><?php echo htmlspecialchars($subject); ?></div>
-                            </td>
-                            <?php foreach($examCols as $col): ?>
-                            <td class="syl-td-content<?php echo isset($exams[$col]) ? '' : ' syl-empty'; ?>">
-                                <?php if (isset($exams[$col])): ?>
-                                    <div class="syl-content-text"><?php echo htmlspecialchars($exams[$col]); ?></div>
-                                <?php else: ?>
-                                    <span class="syl-na">-</span>
-                                <?php endif; ?>
-                            </td>
-                            <?php endforeach; ?>
-                        </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-            <?php else: ?>
-            <div class="ai-not-published">
-                <i class="fas fa-book-open"></i>
-                <h3>No Syllabus Found</h3>
-                <p>No syllabus matches your filter. Try selecting a different Year or Group.</p>
-            </div>
-            <?php endif; ?>
-
-        </div>
-    </div>
-
-<style>
-.syl-table-wrap {
-    border-radius: 14px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    box-shadow: 0 2px 16px rgba(15,39,68,.07);
-    overflow-x: auto;
-}
-.syl-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: 'Inter', sans-serif;
-    font-size: .82rem;
-    min-width: 600px;
-}
-.syl-table thead tr { background: var(--navy); }
-.syl-th-subject {
-    text-align: left;
-    padding: 15px 20px;
-    font-size: .7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .09em;
-    color: rgba(255,255,255,.7);
-    width: 190px;
-    min-width: 150px;
-    position: sticky;
-    left: 0;
-    background: var(--navy);
-    z-index: 3;
-    border-right: 1px solid rgba(255,255,255,.12);
-}
-.syl-th-exam {
-    text-align: left;
-    padding: 15px 18px;
-    font-size: .72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .07em;
-    color: #fff;
-    min-width: 200px;
-    border-left: 1px solid rgba(255,255,255,.08);
-}
-.syl-th-exam i { margin-right: 6px; opacity: .8; }
-.syl-col-half       { background: #1d4ed8; }
-.syl-col-yearchange { background: #6d28d9; }
-.syl-col-pretest    { background: #b45309; }
-.syl-col-testexam   { background: #047857; }
-.syl-row:nth-child(even) td { background: #f8fafc; }
-.syl-row:nth-child(odd)  td { background: #fff; }
-.syl-row:hover td            { background: #eff6ff !important; }
-.syl-td-subject {
-    padding: 14px 20px;
-    vertical-align: top;
-    position: sticky;
-    left: 0;
-    border-right: 2px solid var(--border);
-    z-index: 1;
-}
-.syl-row:nth-child(even) .syl-td-subject { background: #f8fafc; }
-.syl-row:nth-child(odd)  .syl-td-subject { background: #fff; }
-.syl-row:hover .syl-td-subject            { background: #eff6ff !important; }
-.syl-subject-name {
-    font-weight: 700;
-    color: var(--navy);
-    font-size: .84rem;
-    line-height: 1.4;
-}
-.syl-td-content {
-    padding: 13px 18px;
-    vertical-align: top;
-    border-left: 1px solid #f0f4f8;
-    border-bottom: 1px solid var(--border);
-}
-.syl-content-text {
-    color: #374151;
-    line-height: 1.65;
-    font-size: .77rem;
-}
-.syl-empty .syl-na { color: #d1d5db; font-size: 1rem; }
-.syl-row td { border-bottom: 1px solid var(--border); }
-.syl-row:last-child td { border-bottom: none; }
-@media (max-width: 768px) {
-    .syl-th-subject, .syl-td-subject { min-width: 120px; width: 120px; padding: 10px 12px; }
-    .syl-th-exam, .syl-td-content    { min-width: 170px; padding: 10px 12px; }
-    .syl-subject-name { font-size: .78rem; }
-    .syl-content-text { font-size: .72rem; }
-}
-</style>
-
-<?php include '../includes/footer.php'; ?>
+$years  = ['1st Year' => t('একাদশ', 'Class XI'), '2nd Year' => t('দ্বাদশ', 'Class XII')];
+$groups = ['Science', 'Humanities', 'Business Studies'];
+$year   = isset($years[$_GET['year'] ?? '']) ? $_GET['year'] : '1st Year';
+$group  = in_array($_GET['group'] ?? '', $groups, true) ? $_GET['group'] : '';
+$exams  = $year === '1st Year' ? ['Half-Yearly' => t('অর্ধ-বার্ষিক', 'Half-Yearly'), 'Year-Change' => t('বর্ষ পরিবর্তন', 'Year-Change')] : ['Pre-Test' => t('প্রি-টেস্ট', 'Pre-Test'), 'Test Exam' => t('টেস্ট', 'Test')];
+$rows   = [];
+foreach ($all as $s) if ($s['year'] === $year && (!$group || in_array($s['group'], ['All', $group], true))) $rows[$s['subject']][$s['exam']] = $s['note'];
+$page = 'syllabus'; $title = t('সিলেবাস', 'Syllabus'); $intro = t('এনসিটিবি ও শিক্ষা বোর্ড অনুযায়ী, কলেজের প্রতিটি পরীক্ষার জন্য।', 'For each college exam, following NCTB and the Education Board.');
+include '../includes/header.php'; ?>
+<form class="filter" method="get">
+    <div class="field"><label for="year"><?= t('শ্রেণি', 'Class') ?></label><select id="year" name="year" onchange="this.form.submit()"><?php foreach ($years as $k => $l): ?><option value="<?= $k ?>"<?= $k === $year ? ' selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
+    <div class="field"><label for="group"><?= t('বিভাগ', 'Group') ?></label><select id="group" name="group" onchange="this.form.submit()"><option value=""><?= t('সব বিভাগ', 'All groups') ?></option><?php foreach ($groups as $g): ?><option<?= $g === $group ? ' selected' : '' ?> value="<?= $g ?>"><?= t_pair($g) ?></option><?php endforeach; ?></select></div>
+    <noscript><button class="btn"><?= t('দেখুন', 'Show') ?></button></noscript>
+</form>
+<div class="scroll" tabindex="0" role="region" aria-label="<?= h($title) ?>"><table class="table table-text"><thead><tr><th><?= t('বিষয়', 'Subject') ?></th><?php foreach ($exams as $l): ?><th><?= $l ?></th><?php endforeach; ?></tr></thead><tbody>
+<?php foreach ($rows as $subject => $notes): ?><tr><td><?= h(t_pair($subject)) ?></td><?php foreach ($exams as $k => $l): ?><td><?= h($notes[$k] ?? '—') ?></td><?php endforeach; ?></tr><?php endforeach; ?>
+</tbody></table></div>
+<?php include '../includes/footer.php';

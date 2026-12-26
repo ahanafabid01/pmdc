@@ -1,650 +1,138 @@
-<?php require_once '../../../includes/session_check.php'; ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Students | Admin Portal | PMDC</title>
-    <meta name="description" content="Manage all HSC and Degree students at Phulpur Mohila Degree College — view, add, edit and search student profiles.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/pages/portal/admin/css/styles.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/pages/portal/admin/css/students.css?v=<?= time() ?>">
-</head>
-<body>
+<?php
+/** Student records: search, add, edit, import, export, move a class up a year. */
+require_once __DIR__ . '/../../../includes/session_check.php';
+require_once __DIR__ . '/../shell.php';
+const RELIGIONS = ['', 'Islam', 'Hindu', 'Christian', 'Buddhist', 'Other'];
+const BLOOD = ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+// column => [label, max length, pattern]
+const STUDENT_TEXT = ['name' => ['Full name', 150, null], 'roll' => ['Class roll', 20, '/^[A-Za-z0-9\-]+$/'], 'regno' => ['Registration no.', 30, null], 'section' => ['Section', 10, null], 'session' => ['Session', 20, null], 'institution' => ['Previous institution', 200, null],
+    'dob' => ['Date of birth', 10, null], 'religion' => ['Religion', 30, null], 'blood_group' => ['Blood group', 3, null], 'nid' => ['National ID', 17, '/^\d{10}(\d{3})?(\d{4})?$/'], 'birth_cert' => ['Birth certificate no.', 17, '/^\d{16,17}$/'],
+    'phone' => ['Phone', 11, '/^01[3-9]\d{8}$/'], 'email' => ['Email', 190, '/^[^@\s]+@[^@\s]+\.[^@\s]+$/'], 'present_addr' => ['Present address', 500, null], 'permanent_addr' => ['Permanent address', 500, null],
+    'father_name' => ["Father's name", 150, null], 'father_phone' => ["Father's phone", 11, '/^01[3-9]\d{8}$/'], 'father_occ' => ["Father's occupation", 100, null], 'father_nid' => ["Father's NID", 17, '/^\d{10}(\d{3})?(\d{4})?$/'],
+    'mother_name' => ["Mother's name", 150, null], 'mother_phone' => ["Mother's phone", 11, '/^01[3-9]\d{8}$/'], 'mother_occ' => ["Mother's occupation", 100, null], 'mother_nid' => ["Mother's NID", 17, '/^\d{10}(\d{3})?(\d{4})?$/'],
+    'guardian_name' => ['Guardian', 150, null], 'guardian_phone' => ["Guardian's phone", 11, '/^01[3-9]\d{8}$/'], 'guardian_rel' => ['Relationship', 50, null]];
+const IMPORT_COLS = ['roll', 'name', 'regno', 'programme', 'year', 'section', 'session', 'phone', 'father_name', 'mother_name', 'guardian_phone', 'electives', 'fourth_subject'];
 
-<!-- Sidebar Overlay -->
-<div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-<!-- Sidebar -->
-<aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-        <div class="logo">
-            <div class="logo-icon"><i class="fas fa-university"></i></div>
-            <div class="logo-text">
-                <span class="logo-name">PMDC</span>
-                <span class="logo-role">Admin Portal</span>
-            </div>
-        </div>
-        <button class="close-sidebar" id="closeSidebar">
-            <i class="fas fa-times"></i>
-        </button>
-    </div>
-
-    <nav class="sidebar-nav">
-        <span class="nav-section-label">Main</span>
-        <a href="<?= BASE_URL ?>/admin" class="nav-item">
-            <i class="fas fa-th-large"></i><span>Dashboard</span>
-        </a>
-        <a href="<?= BASE_URL ?>/admin/students" class="nav-item active">
-            <i class="fas fa-users"></i><span>Students</span>
-        </a>
-        <a href="<?= BASE_URL ?>/admin/staff" class="nav-item">
-            <i class="fas fa-chalkboard-teacher"></i><span>Teachers &amp; Staff</span>
-        </a>
-        <a href="<?= BASE_URL ?>/admin/gallery" class="nav-item">
-            <i class="fas fa-images"></i><span>Gallery</span>
-        </a>
-        <a href="<?= BASE_URL ?>/admin/academics" class="nav-item">
-            <i class="fas fa-book-open"></i><span>Academics</span>
-        </a>
-        <a href="<?= BASE_URL ?>/admin/results" class="nav-item">
-            <i class="fas fa-graduation-cap"></i><span>Results</span>
-        </a>
-
-        <div class="nav-divider"></div>
-        <span class="nav-section-label">Management</span>
-        <a href="<?= BASE_URL ?>/admin/calendar" class="nav-item">
-            <i class="fas fa-calendar-alt"></i><span>Academic Calendar</span>
-        </a>
-        <a href="<?= BASE_URL ?>/admin/assign-teachers" class="nav-item">
-            <i class="fas fa-tasks"></i><span>Assign Teachers</span>
-        </a>
-        <a href="#" class="nav-item">
-            <i class="fas fa-file-invoice-dollar"></i><span>Finance</span>
-        </a>
-        <a href="<?= BASE_URL ?>/admin/announcement" class="nav-item">
-            <i class="fas fa-bell"></i><span>Announcements</span>
-        </a>
-        <a href="<?= BASE_URL ?>/admin/contact-messages" class="nav-item">
-            <i class="fas fa-envelope"></i><span>Contact Messages</span>
-        </a>
-        <a href="<?= BASE_URL ?>/admin/registration" class="nav-item">
-            <i class="fas fa-file-alt"></i><span>HSC Registration</span>
-        </a>
-        <a href="<?= BASE_URL ?>/admin/registration-degree" class="nav-item">
-            <i class="fas fa-university"></i><span>Degree Registration</span>
-        </a>
-        <a href="#" class="nav-item">
-            <i class="fas fa-chart-line"></i><span>Reports</span>
-        </a>
-
-        <div class="nav-divider"></div>
-        <span class="nav-section-label">System</span>
-        <a href="#" class="nav-item">
-            <i class="fas fa-cog"></i><span>Settings</span>
-        </a>
-    </nav>
-
-    <div class="sidebar-footer">
-        <div class="user-profile">
-            <div class="avatar">AN</div>
-            <div class="user-info">
-                <div class="user-name">Admin Nasrin</div>
-                <div class="user-role">System Administrator</div>
-            </div>
-        </div>
-    </div>
-</aside>
-
-<!-- ════════════════════ MAIN ════════════════════ -->
-<main class="main-content">
-    <header class="top-header">
-        <button class="menu-toggle" id="menuToggle">
-            <i class="fas fa-bars"></i>
-        </button>
-        <div class="search-box">
-            <i class="fas fa-search"></i>
-            <input type="text" id="globalSearch" placeholder="Search students, courses, records...">
-        </div>
-        <div class="header-right">
-            <button class="icon-btn" title="Notifications">
-                <i class="far fa-bell"></i>
-                <span class="notification-dot"></span>
-            </button>
-            <button class="icon-btn" title="Messages">
-                <i class="far fa-envelope"></i>
-            </button>
-            <div class="header-divider"></div>
-            <div class="user-menu">
-                <img src="https://ui-avatars.com/api/?name=Admin+Nasrin&background=1a3a5c&color=fff&bold=true" alt="Admin Nasrin">
-                <span class="um-name">Admin Nasrin</span>
-            </div>
-            <a href="<?= BASE_URL ?>/admin/login" class="logout-btn" title="Logout">
-                <i class="fas fa-sign-out-alt"></i>
-            </a>
-        </div>
-    </header>
-
-    <div class="content-area">
-
-        <!-- ── Page Header ── -->
-        <div class="tm-page-header">
-            <div class="tm-page-title">
-                <h1><i class="fas fa-users"></i> Students (শিক্ষার্থীবৃন্দ)</h1>
-                <p>Full student profiles — HSC (Class XI &amp; XII) and Degree (1st, 2nd &amp; 3rd Year) across all groups</p>
-            </div>
-            <div class="tm-header-actions">
-                <button class="btn-export" id="exportBtn"><i class="fas fa-download"></i> Export CSV</button>
-                <button class="btn-add-staff" id="addStudentBtn">
-                    <i class="fas fa-user-plus"></i> Add Student
-                </button>
-            </div>
-        </div>
-
-        <!-- ── Summary Stats ── -->
-        <div class="tm-stats-row">
-            <div class="tm-stat-pill">
-                <i class="fas fa-users" style="color:var(--blue);font-size:1rem;flex-shrink:0;"></i>
-                <span class="ts-val" id="statTotal">0</span>
-                <span class="ts-lbl">Total</span>
-            </div>
-            <div class="tm-stat-pill">
-                <i class="fas fa-flask" style="color:#16a34a;font-size:1rem;flex-shrink:0;"></i>
-                <span class="ts-val" id="statSci">0</span>
-                <span class="ts-lbl">Science</span>
-            </div>
-            <div class="tm-stat-pill">
-                <i class="fas fa-briefcase" style="color:#ca8a04;font-size:1rem;flex-shrink:0;"></i>
-                <span class="ts-val" id="statCom">0</span>
-                <span class="ts-lbl">Business</span>
-            </div>
-            <div class="tm-stat-pill">
-                <i class="fas fa-book" style="color:#7c3aed;font-size:1rem;flex-shrink:0;"></i>
-                <span class="ts-val" id="statHum">0</span>
-                <span class="ts-lbl">Humanities</span>
-            </div>
-            <div class="tm-stat-pill">
-                <i class="fas fa-graduation-cap" style="color:#0ea5e9;font-size:1rem;flex-shrink:0;"></i>
-                <span class="ts-val" id="statDeg">0</span>
-                <span class="ts-lbl">Degree</span>
-            </div>
-        </div>
-
-        <!-- ── Advanced Filter Panel ── -->
-        <div class="filter-panel">
-            <div class="fp-top">
-                <div class="tm-search-box">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="studentSearch" placeholder="Search by name, roll, or registration number...">
-                </div>
-                <div class="fp-actions">
-                    <div class="bulk-actions" id="bulkActions" style="display:none;">
-                        <span id="selectedCount">0 selected</span>
-                        <button class="bulk-btn" id="bulkDelete"><i class="fas fa-trash"></i> Delete</button>
-                        <button class="bulk-btn" id="bulkExport"><i class="fas fa-download"></i> Export</button>
-                    </div>
-                    <div class="view-toggles">
-                        <button class="view-toggle-btn active" id="tableViewBtn" title="Table view">
-                            <i class="fas fa-list"></i>
-                        </button>
-                        <button class="view-toggle-btn" id="gridViewBtn" title="Grid view">
-                            <i class="fas fa-th-large"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div class="fp-bottom">
-                <div class="fp-filters-grid">
-                    <select id="programTypeFilter" class="ra-select">
-                        <option value="">All Programs</option>
-                        <option value="hsc">HSC (উচ্চ মাধ্যমিক)</option>
-                        <option value="degree">Degree (ডিগ্রি)</option>
-                    </select>
-                    <select id="sessionFilter" class="ra-select">
-                        <option value="">All Sessions</option>
-                        <option value="2022–2023">2022–2023</option>
-                        <option value="2023–2024">2023–2024</option>
-                        <option value="2024–2025">2024–2025</option>
-                        <option value="2025–2026">2025–2026</option>
-                    </select>
-                    <select id="yearFilter" class="ra-select">
-                        <option value="">All Years / Classes</option>
-                        <optgroup label="── HSC ──">
-                            <option value="xi">Class XI — HSC 1st Year</option>
-                            <option value="xii">Class XII — HSC 2nd Year</option>
-                        </optgroup>
-                        <optgroup label="── Degree ──">
-                            <option value="1st">1st Year</option>
-                            <option value="2nd">2nd Year</option>
-                            <option value="3rd">3rd Year</option>
-                        </optgroup>
-                    </select>
-                    <select id="groupFilter" class="ra-select">
-                        <option value="">All Groups</option>
-                        <optgroup label="── HSC ──">
-                            <option value="science">বিজ্ঞান (Science)</option>
-                            <option value="commerce">ব্যবসায় (Business)</option>
-                            <option value="humanities">মানবিক (Humanities)</option>
-                        </optgroup>
-                        <optgroup label="── Degree ──">
-                            <option value="ba">BA (Arts)</option>
-                            <option value="bmt">BMT (Business Mgmt.)</option>
-                            <option value="bsc">BSc (Science)</option>
-                            <option value="bss">BSS (Social Science)</option>
-                        </optgroup>
-                    </select>
-                    <select id="sectionFilter" class="ra-select">
-                        <option value="">All Sections</option>
-                        <option value="A">Section A</option>
-                        <option value="B">Section B</option>
-                        <option value="C">Section C</option>
-                    </select>
-                    <select id="sortFilter" class="ra-select">
-                        <option value="name">Sort: Name (A–Z)</option>
-                        <option value="roll">Sort: Roll Number</option>
-                        <option value="recent">Sort: Recently Added</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- ── Table View ── -->
-        <div class="tm-card" id="tableView" style="padding:0;">
-            <div class="tm-table-wrap">
-                <table class="tm-table" id="studentsTable">
-                    <thead>
-                        <tr>
-                            <th style="min-width:40px;"><input type="checkbox" id="selectAll"></th>
-                            <th class="sortable" data-col="roll" style="min-width:110px;">Roll No <i class="fas fa-sort"></i></th>
-                            <th class="sortable" data-col="name" style="min-width:180px;">Student Name <i class="fas fa-sort"></i></th>
-                            <th style="min-width:100px;">Session</th>
-                            <th style="min-width:140px;">Group / Program</th>
-                            <th style="min-width:110px;">Year / Class</th>
-                            <th style="min-width:100px;">Section</th>
-                            <th style="min-width:120px;">Phone</th>
-                            <th style="min-width:100px;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentsTableBody">
-                        <!-- JS populated -->
-                    </tbody>
-                </table>
-            </div>
-            <div class="tm-table-footer">
-                <div id="tableInfo">Loading…</div>
-                <div class="tm-pagination" id="pagination"></div>
-            </div>
-        </div>
-
-        <!-- ── Grid / Card View ── -->
-        <div id="gridView" class="student-grid" style="display:none;"></div>
-
-    </div>
-</main>
-
-<!-- ════════════════════ STUDENT DETAIL MODAL ════════════════════ -->
-<div class="modal-overlay" id="studentModal">
-    <div class="modal-box modal-xl">
-        <div class="modal-header">
-            <h2 id="modalTitle"><i class="fas fa-user"></i> Student Profile</h2>
-            <button class="modal-close" id="closeStudentModal"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body" id="studentModalBody">
-            <!-- JS populated -->
-        </div>
-    </div>
-</div>
-
-<!-- ════════════════════ ADD / EDIT STUDENT MODAL ════════════════════ -->
-<div class="modal-overlay" id="addEditModal">
-    <div class="modal-box modal-xl">
-        <div class="modal-header">
-            <h2 id="addEditTitle"><i class="fas fa-user-plus"></i> Add Student</h2>
-            <button class="modal-close" id="closeAddEdit"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body">
-            <form id="studentForm" novalidate>
-                <input type="hidden" id="editStudentId">
-
-                <!-- ── Section Tabs ── -->
-                <div class="form-tabs">
-                    <button type="button" class="ftab active" data-section="academic">
-                        <i class="fas fa-graduation-cap"></i> Academic
-                    </button>
-                    <button type="button" class="ftab" data-section="personal">
-                        <i class="fas fa-id-card"></i> Personal
-                    </button>
-                    <button type="button" class="ftab" data-section="contact">
-                        <i class="fas fa-phone"></i> Contact
-                    </button>
-                    <button type="button" class="ftab" data-section="guardian">
-                        <i class="fas fa-users"></i> Guardian / Parents
-                    </button>
-                    <button type="button" class="ftab" data-section="photo">
-                        <i class="fas fa-camera"></i> Photo
-                    </button>
-                </div>
-
-                <!-- ══ SECTION 1: ACADEMIC INFO ══ -->
-                <div class="form-section active" id="section-academic">
-                    <div class="form-section-title"><i class="fas fa-graduation-cap"></i> Academic Information</div>
-                    <div class="form-grid">
-
-                        <div class="form-group req">
-                            <label for="fname">Full Name <span class="req-star">*</span></label>
-                            <input type="text" id="fname" placeholder="e.g. Fatema Begum" required>
-                            <span class="err" id="err-fname"></span>
-                        </div>
-
-                        <div class="form-group req">
-                            <label for="roll">Roll Number <span class="req-star">*</span></label>
-                            <input type="text" id="roll" placeholder="e.g. PMDC-XI-001" required>
-                            <span class="err" id="err-roll"></span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="regno">Registration Number</label>
-                            <input type="text" id="regno" placeholder="e.g. 202412345678">
-                        </div>
-
-                        <!-- Program (HSC / Degree) -->
-                        <div class="form-group req">
-                            <label for="programType">Program <span class="req-star">*</span></label>
-                            <select id="programType" required>
-                                <option value="">-- Select Program --</option>
-                                <option value="hsc">HSC (উচ্চ মাধ্যমিক)</option>
-                                <option value="degree">Degree (ডিগ্রি)</option>
-                            </select>
-                            <span class="err" id="err-programType"></span>
-                        </div>
-
-                        <!-- Class / Year — populated by JS based on program -->
-                        <div class="form-group req">
-                            <label for="hscYear">Class / Year <span class="req-star">*</span></label>
-                            <select id="hscYear" required>
-                                <option value="">-- Select Program First --</option>
-                            </select>
-                            <span class="err" id="err-hscYear"></span>
-                        </div>
-
-                        <!-- Group / Stream — populated by JS from DB -->
-                        <div class="form-group req">
-                            <label for="group">Group / Stream <span class="req-star">*</span></label>
-                            <select id="group" required>
-                                <option value="">-- Select Program First --</option>
-                            </select>
-                            <span class="err" id="err-group"></span>
-                        </div>
-
-                        <!-- Optional Subjects — up to 3 checkboxes from DB -->
-                        <div class="form-group form-full" id="optionalSubjectWrap">
-                            <label>Optional Subjects <small>(Elective — choose up to 3)</small></label>
-                            <div class="checkbox-subject-group" id="optionalSubjectGroup">
-                                <span class="chk-placeholder">Select Group / Program first</span>
-                            </div>
-                            <span class="err" id="err-optionalSubject"></span>
-                        </div>
-
-                        <!-- 4th Subject — HSC only, populated by JS -->
-                        <div class="form-group" id="fourthSubjectWrap" style="display:none;">
-                            <label for="fourthSubject">4th (Bonus) Subject <small>(Optional)</small></label>
-                            <select id="fourthSubject">
-                                <option value="">-- None / Select --</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="section">Section</label>
-                            <select id="section">
-                                <option value="">Select Section</option>
-                                <option value="A">Section A</option>
-                                <option value="B">Section B</option>
-                                <option value="C">Section C</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="session">Session (শিক্ষাবর্ষ)</label>
-                            <input type="text" id="session" placeholder="e.g. 2024–2025">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="institution">College / Institution Name</label>
-                            <input type="text" id="institution" value="Phulpur Mohila Degree College">
-                        </div>
-
-                    </div>
-                </div>
-
-                <!-- ══ SECTION 2: PERSONAL INFO ══ -->
-                <div class="form-section" id="section-personal">
-                    <div class="form-section-title"><i class="fas fa-id-card"></i> Personal Information</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="dob">Date of Birth</label>
-                            <input type="date" id="dob">
-                        </div>
-                        <div class="form-group">
-                            <label for="gender">Gender</label>
-                            <select id="gender">
-                                <option value="">Select</option>
-                                <option value="female">Female (মহিলা)</option>
-                                <option value="male">Male (পুরুষ)</option>
-                                <option value="other">Other</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="religion">Religion (ধর্ম)</label>
-                            <select id="religion">
-                                <option value="">Select</option>
-                                <option value="islam">Islam (ইসলাম)</option>
-                                <option value="hinduism">Hinduism (হিন্দু)</option>
-                                <option value="christianity">Christianity (খ্রিষ্টান)</option>
-                                <option value="buddhism">Buddhism (বৌদ্ধ)</option>
-                                <option value="other">Other</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="bloodGroup">Blood Group (রক্তের গ্রুপ)</label>
-                            <select id="bloodGroup">
-                                <option value="">Select (Optional)</option>
-                                <option>A+</option><option>A-</option>
-                                <option>B+</option><option>B-</option>
-                                <option>AB+</option><option>AB-</option>
-                                <option>O+</option><option>O-</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="nid">National ID (NID) <small>10 or 17 digits</small></label>
-                            <input type="text" id="nid" placeholder="For students 18+" maxlength="17">
-                            <span class="err" id="err-nid"></span>
-                        </div>
-                        <div class="form-group">
-                            <label for="birthCert">Birth Certificate No.</label>
-                            <input type="text" id="birthCert" placeholder="For students under 18">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ══ SECTION 3: CONTACT INFO ══ -->
-                <div class="form-section" id="section-contact">
-                    <div class="form-section-title"><i class="fas fa-phone"></i> Contact Information</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="phone">Student Phone <small>01XXXXXXXXX</small></label>
-                            <input type="tel" id="phone" placeholder="01XXXXXXXXX" maxlength="11">
-                            <span class="err" id="err-phone"></span>
-                        </div>
-                        <div class="form-group">
-                            <label for="email">Student Email (Optional)</label>
-                            <input type="email" id="email" placeholder="student@example.com">
-                        </div>
-                        <div class="form-group form-full">
-                            <label for="presentAddr">Present Address (বর্তমান ঠিকানা)</label>
-                            <textarea id="presentAddr" rows="2" placeholder="Village / Moholla, Upazila, District"></textarea>
-                        </div>
-                        <div class="form-group form-full">
-                            <label for="permanentAddr">Permanent Address (স্থায়ী ঠিকানা)</label>
-                            <textarea id="permanentAddr" rows="2" placeholder="Village / Moholla, Upazila, District"></textarea>
-                            <label style="margin-top:6px;">
-                                <input type="checkbox" id="sameAddress"> Same as present address
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ══ SECTION 4: GUARDIAN / PARENTS ══ -->
-                <div class="form-section" id="section-guardian">
-                    <div class="form-section-title"><i class="fas fa-users"></i> Parent &amp; Guardian Information</div>
-
-                    <div class="guardian-subsection">
-                        <div class="gsub-title"><i class="fas fa-male"></i> Father's Information (পিতার তথ্য)</div>
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="fatherName">Father's Full Name</label>
-                                <input type="text" id="fatherName" placeholder="Full name">
-                            </div>
-                            <div class="form-group">
-                                <label for="fatherNid">Father's NID Number</label>
-                                <input type="text" id="fatherNid" placeholder="10 or 17 digits" maxlength="17">
-                                <span class="err" id="err-fatherNid"></span>
-                            </div>
-                            <div class="form-group">
-                                <label for="fatherPhone">Father's Phone</label>
-                                <input type="tel" id="fatherPhone" placeholder="01XXXXXXXXX" maxlength="11">
-                                <span class="err" id="err-fatherPhone"></span>
-                            </div>
-                            <div class="form-group">
-                                <label for="fatherOcc">Father's Occupation</label>
-                                <input type="text" id="fatherOcc" placeholder="e.g. Farmer, Business, Govt. Employee">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="guardian-subsection">
-                        <div class="gsub-title"><i class="fas fa-female"></i> Mother's Information (মাতার তথ্য)</div>
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="motherName">Mother's Full Name</label>
-                                <input type="text" id="motherName" placeholder="Full name">
-                            </div>
-                            <div class="form-group">
-                                <label for="motherNid">Mother's NID Number</label>
-                                <input type="text" id="motherNid" placeholder="10 or 17 digits" maxlength="17">
-                                <span class="err" id="err-motherNid"></span>
-                            </div>
-                            <div class="form-group">
-                                <label for="motherPhone">Mother's Phone</label>
-                                <input type="tel" id="motherPhone" placeholder="01XXXXXXXXX" maxlength="11">
-                                <span class="err" id="err-motherPhone"></span>
-                            </div>
-                            <div class="form-group">
-                                <label for="motherOcc">Mother's Occupation</label>
-                                <input type="text" id="motherOcc" placeholder="e.g. Housewife, Teacher">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="guardian-subsection">
-                        <div class="gsub-title"><i class="fas fa-user-shield"></i> Guardian (if different from parents)</div>
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="guardianName">Guardian Name</label>
-                                <input type="text" id="guardianName" placeholder="Leave blank if parent is guardian">
-                            </div>
-                            <div class="form-group">
-                                <label for="guardianPhone">Guardian Phone</label>
-                                <input type="tel" id="guardianPhone" placeholder="01XXXXXXXXX" maxlength="11">
-                                <span class="err" id="err-guardianPhone"></span>
-                            </div>
-                            <div class="form-group">
-                                <label for="guardianRel">Relationship</label>
-                                <input type="text" id="guardianRel" placeholder="e.g. Uncle, Maternal Uncle">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ══ SECTION 5: PHOTO ══ -->
-                <div class="form-section" id="section-photo">
-                    <div class="form-section-title"><i class="fas fa-camera"></i> Student Photo</div>
-                    <div class="photo-upload-area">
-                        <div class="photo-preview" id="photoPreview">
-                            <i class="fas fa-user-circle"></i>
-                            <span>No photo uploaded</span>
-                        </div>
-                        <div class="photo-instructions">
-                            <p><strong>Passport-size photo</strong> (optional)</p>
-                            <ul>
-                                <li>Recommended: 300×400px</li>
-                                <li>Formats: JPG, PNG</li>
-                                <li>Max size: 2MB</li>
-                            </ul>
-                            <label class="photo-upload-btn" for="photoInput">
-                                <i class="fas fa-upload"></i> Choose Photo
-                            </label>
-                            <input type="file" id="photoInput" accept="image/jpeg,image/png" style="display:none;">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ── Form Actions ── -->
-                <div class="form-actions-bar">
-                    <button type="button" class="btn-cancel-form" id="cancelForm">Cancel</button>
-                    <button type="submit" class="btn-save-form" id="saveStudentBtn">
-                        <i class="fas fa-save"></i> Save Student
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- ════════════════════ DELETE CONFIRM ════════════════════ -->
-<div class="modal-overlay" id="deleteModal">
-    <div class="modal-box modal-sm">
-        <div class="modal-header">
-            <h2><i class="fas fa-trash"></i> Delete Student</h2>
-            <button class="modal-close" id="closeDeleteModal"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body">
-            <div class="delete-confirm">
-                <div class="del-icon"><i class="fas fa-exclamation-triangle"></i></div>
-                <p>Are you sure you want to delete <strong id="deleteStudentName">this student</strong>?
-                   This action <strong>cannot be undone</strong>.</p>
-                <div class="form-actions">
-                    <button class="btn-cancel" id="cancelDelete">Cancel</button>
-                    <button class="btn-danger" id="confirmDelete"><i class="fas fa-trash"></i> Delete</button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- ════════════════════ TOAST ════════════════════ -->
-<div class="toast" id="toast">
-    <i class="fas fa-check-circle"></i>
-    <span id="toastMsg">Saved!</span>
-</div>
-
-<script>window.BASE_URL = "<?= BASE_URL ?>";</script>
-<script src="<?= BASE_URL ?>/pages/portal/admin/js/portal.js?v=<?= time() ?>"></script>
-<script src="<?= BASE_URL ?>/pages/portal/admin/js/students.js?v=<?= time() ?>"></script>
-<script>
-(function() {
-    const sidebar  = document.getElementById('sidebar');
-    const overlay  = document.getElementById('sidebarOverlay');
-    const menuBtn  = document.getElementById('menuToggle');
-    const closeBtn = document.getElementById('closeSidebar');
-    function open()  { sidebar.classList.add('open'); overlay.classList.add('active'); document.body.style.overflow='hidden'; }
-    function close() { sidebar.classList.remove('open'); overlay.classList.remove('active'); document.body.style.overflow=''; }
-    menuBtn?.addEventListener('click', open);
-    closeBtn?.addEventListener('click', close);
-    overlay?.addEventListener('click', close);
-})();
-</script>
-</body>
-</html>
+/** Clean and check one student. Returns [columns, error]. */
+$check = function (array $in, string $id): array {
+    $c = [];
+    foreach (STUDENT_TEXT as $k => [$label, $max, $re]) {
+        $c[$k] = mb_substr(trim((string)($in[$k] ?? '')), 0, $max);
+        if ($c[$k] !== '' && $re && !preg_match($re, $c[$k])) return [$c, "Check the $label."];
+    }
+    $c['section'] = strtoupper($c['section']) ?: 'A';
+    [$c['program_id'], $c['year']] = array_pad(explode('|', (string)($in['class'] ?? '')), 2, '');
+    if ($c['name'] === '' || $c['roll'] === '') return [$c, 'Name and class roll are required.'];
+    if (!isset(programs()[$c['program_id']]) || !(year_fits($c['program_id'], $c['year']) || $c['year'] === 'left')) return [$c, 'Choose a class.'];
+    if ($c['dob'] !== '' && (!valid_date($c['dob']) || $c['dob'] >= date('Y-m-d'))) return [$c, 'Check the date of birth.'];
+    foreach (['roll', 'regno'] as $u) if ($c[$u] !== '' && q("SELECT 1 FROM students WHERE $u = ? AND id <> ?", [$c[$u], $id])->fetch()) return [$c, STUDENT_TEXT[$u][0] . " {$c[$u]} belongs to another student."];
+    $c['dob'] = $c['dob'] ?: null;
+    $c['program_type'] = str_starts_with($c['program_id'], 'hsc') ? 'hsc' : 'degree';
+    $c['academic_group'] = q('SELECT name FROM academics_programs WHERE id = ?', [$c['program_id']])->fetchColumn();
+    $c['optional_subject'] = mb_substr(implode(',', array_filter((array)($in['electives'] ?? []), 'is_string')), 0, 255);
+    $c['fourth_subject'] = mb_substr(trim((string)($in['fourth_subject'] ?? '')), 0, 100);
+    if ($c['fourth_subject'] !== '' && in_array(subject_en($c['fourth_subject']), array_map('subject_en', explode(',', $c['optional_subject'])), true)) return [$c, 'The 4th subject cannot also be an elective.'];
+    $c['initials'] = mb_substr(name_initials($c['name']), 0, 5);
+    return [$c, ''];
+};
+$insert = function (array $c): string {
+    $c += ['id' => 'stu-' . bin2hex(random_bytes(6)), 'gender' => 'Female', 'added_date' => date('Y-m-d')];
+    q('INSERT INTO students (' . implode(',', array_keys($c)) . ') VALUES (' . rtrim(str_repeat('?,', count($c)), ',') . ')', array_values($c));
+    return $c['id'];
+};
+$typed = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $act = post('action'); $id = post('sid', 50); $old = $id ? q('SELECT * FROM students WHERE id = ?', [$id])->fetch() : null;
+    if ($act === 'save' && (!$id || $old)) {
+        [$c, $err] = $check($_POST, $id);
+        try { $photo = $err ? null : save_upload($_FILES['photo'] ?? null, 'private/students', ['jpg', 'png', 'webp'], 2); } catch (UploadError $e) { $err = $e->getMessage(); }
+        if (!$err) {
+            if ($photo) $c['photo_url'] = $photo;
+            if ($old) {
+                q('UPDATE students SET ' . implode(', ', array_map(fn($k) => "$k = ?", array_keys($c))) . ' WHERE id = ?', [...array_values($c), $id]);
+                // The login follows the roll and name
+                q('UPDATE IGNORE users SET username = ?, name = ? WHERE student_id = ?', [mb_strtolower($c['roll']), $c['name'], $id]);
+                if ($photo && str_starts_with((string)$old['photo_url'], 'uploads/private/students/') && is_file(APP_ROOT . '/' . $old['photo_url'])) unlink(APP_ROOT . '/' . $old['photo_url']);
+            } else $id = $insert($c);
+            audit($old ? 'student changed' : 'student added', "{$c['name']}, roll {$c['roll']}");
+            flash('Saved.'); go('admin/students?id=' . urlencode($id));
+        }
+        flash($err, 'error'); $typed = $c + ['id' => $id, 'photo_url' => $old['photo_url'] ?? null];
+    } elseif ($act === 'delete' && $old) {
+        if (q('SELECT 1 FROM exam_marks WHERE student_id = ? AND is_published = 1 UNION SELECT 1 FROM fees WHERE student_id = ? AND paid_at IS NOT NULL LIMIT 1', [$id, $id])->fetch()) { flash('This student has exam results or payments, which the college must keep. Set the class to "Left college" instead.', 'error'); go('admin/students?id=' . urlencode($id)); }
+        db()->beginTransaction();
+        foreach (['exam_marks', 'attendance_statuses', 'leave_requests', 'fees', 'submissions'] as $t) q("DELETE FROM $t WHERE student_id = ?", [$id]);
+        q('DELETE FROM users WHERE student_id = ?', [$id]); q('DELETE FROM students WHERE id = ?', [$id]);
+        audit('student deleted', "{$old['name']}, roll {$old['roll']}"); db()->commit(); flash('Student deleted.');
+    } elseif ($act === 'login' && $old) {
+        if (q('SELECT 1 FROM users WHERE student_id = ? OR username = ?', [$id, mb_strtolower($old['roll'])])->fetch()) { flash('A login with this roll already exists.', 'error'); go('admin/students?id=' . urlencode($id)); }
+        $_SESSION['slips'] = [[$old['name'], $old['roll'], create_login($old['roll'], 'student', $old['name'], $id)]]; audit('account created', "student {$old['roll']}"); go('admin/accounts?slips=1');
+    } elseif ($act === 'promote') {
+        [$p, $y] = array_pad(explode('|', post('class')), 2, ''); $next = ['xi' => 'xii', 'xii' => 'left', '1st' => '2nd', '2nd' => '3rd', '3rd' => 'left'][$y] ?? '';
+        if (!year_fits($p, $y)) flash('Choose a class.', 'error');
+        elseif (q('SELECT 1 FROM students WHERE program_id = ? AND year = ? LIMIT 1', [$p, $next])->fetch() && $next !== 'left') flash('Move ' . class_label($p, $next) . ' up first, so the two classes do not mix.', 'error');
+        else { $n = q('UPDATE students SET year = ? WHERE program_id = ? AND year = ?', [$next, $p, $y])->rowCount(); audit('class moved up', class_label($p, $y) . ": $n students"); flash("$n students moved to " . ($next === 'left' ? 'left college.' : YEARS[$next] . '.')); }
+    } elseif ($act === 'import') {
+        $f = $_FILES['csv'] ?? null; $errors = []; $good = 0;
+        if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 2097152) { flash('Choose a CSV file smaller than 2 MB.', 'error'); go('admin/students?import=1'); }
+        $h = fopen($f['tmp_name'], 'r'); $head = array_map(fn($x) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string)$x))), fgetcsv($h, escape: '') ?: []);
+        if (array_diff(['roll', 'name', 'programme', 'year'], $head)) { flash('The first row must have the column names from the template.', 'error'); go('admin/students?import=1'); }
+        db()->beginTransaction();
+        for ($line = 2; ($row = fgetcsv($h, escape: '')) !== false; $line++) {
+            if ($row === [null] || trim(implode('', $row)) === '') continue;
+            $d = array_combine($head, array_slice(array_pad($row, count($head), ''), 0, count($head)));
+            $d['class'] = trim($d['programme']) . '|' . strtolower(trim($d['year'])); $d['electives'] = array_filter(array_map('trim', explode(';', $d['electives'] ?? '')));
+            [$c, $err] = $check($d, ''); if ($err) $errors[] = "Row $line: $err"; else { $insert($c); $good++; }
+        }
+        // All or nothing, so a corrected file can simply be uploaded again
+        if ($errors) { db()->rollBack(); foreach (array_slice($errors, 0, 8) as $e) flash($e, 'error'); flash(count($errors) . ' rows have problems. Nothing was imported.', 'error'); go('admin/students?import=1'); }
+        audit('students imported', "$good students"); db()->commit(); flash("$good students imported. Give them logins under Login accounts.");
+    }
+    if (!$typed) go('admin/students');
+}
+if (get('template')) csv_out('students-template', IMPORT_COLS, [['263001', 'Example Student', '', 'hsc-science', 'xi', 'A', date('Y') . '-' . (date('Y') + 1), '01712345678', 'Father Name', 'Mother Name', '01812345678', 'Physics;Chemistry;Biology', 'Higher Mathematics']]);
+if (get('import')) {
+    portal_open('Import students', 'students', 'Add many students at once from a spreadsheet.', '<a class="p-btn is-plain" href="' . BASE_URL . '/admin/students">Back</a>'); ?>
+    <form class="p-card p-form p-narrow" method="post" enctype="multipart/form-data"><input type="hidden" name="action" value="import"><p style="margin:0">1. <a class="p-link" href="?template=1">Download the template</a> and fill it in with Excel or Google Sheets.<br>2. Delete the example row, then save as CSV (UTF-8).<br>3. Upload it here.</p>
+        <p class="p-empty" style="padding:0">Programme is one of: <?= h(implode(', ', array_keys(programs()))) ?>. Year is one of: <?= h(implode(', ', array_keys(YEARS))) ?>. Separate electives with a semicolon.</p><?= field('CSV file', 'csv', 'file', '', 'accept=".csv,text/csv" required') ?><button class="p-btn" type="submit">Import</button></form>
+    <?php portal_close(); exit;
+}
+$classOpts = year_options(); foreach (programs() as $k => $l) $classOpts["$k|left"] = "$l, Left college";
+if ($typed || get('edit') !== '' || get('id') !== '') {
+    $s = $typed ?? q('SELECT * FROM students WHERE id = ?', [get('edit') ?: get('id')])->fetch();
+    if (!$s && get('edit') !== 'new') { flash('Student not found.', 'error'); go('admin/students'); }
+    $login = $s && $s['id'] ? q('SELECT * FROM users WHERE student_id = ?', [$s['id']])->fetch() : null;
+    if ($s && !$typed && get('edit') === '') {
+        [$pr, $to, $pc] = attendance_of($s['id']); $owed = (float)q('SELECT COALESCE(SUM(amount),0) FROM fees WHERE student_id = ? AND paid_at IS NULL', [$s['id']])->fetchColumn(); $sid = h($s['id']);
+        portal_open($s['name'], 'students', 'Roll ' . $s['roll'] . ', ' . class_label($s['program_id'], $s['year'], (string)$s['section']), '<a class="p-btn is-plain" href="' . BASE_URL . '/admin/students">All students</a><a class="p-btn" href="?edit=' . h(urlencode($s['id'])) . '">Edit</a>'); ?>
+        <div class="p-stats"><div class="p-stat"><b><?= $pc === null ? '—' : "$pc%" ?></b><span>Attendance</span></div><a class="p-stat" href="<?= BASE_URL ?>/admin/fees?q=<?= h(urlencode($s['roll'])) ?>"><b>৳<?= number_format($owed) ?></b><span>Fees owed</span></a><div class="p-stat"><b><?= $login ? ($login['is_active'] ? 'Yes' : 'Disabled') : 'No' ?></b><span>Portal login</span></div></div>
+        <div class="p-card"><?php if ($s['photo_url']): ?><p><img class="p-photo" src="<?= BASE_URL ?>/file?student=<?= h(urlencode($s['id'])) ?>" alt="Photo of <?= h($s['name']) ?>"></p><?php endif; ?><dl class="p-facts"><?php foreach (STUDENT_TEXT as $k => [$l]): ?><div><dt><?= h($l) ?></dt><dd><?= h($k === 'dob' ? fdate($s['dob']) : ($s[$k] ?: '—')) ?></dd></div><?php endforeach; ?><div><dt>Electives</dt><dd><?= h(implode(', ', array_map('subject_en', array_filter(explode(',', (string)$s['optional_subject'])))) ?: '—') ?></dd></div><div><dt>4th subject</dt><dd><?= h(subject_en((string)$s['fourth_subject']) ?: '—') ?></dd></div></dl>
+        <?php if (!$login): ?><form method="post" class="p-inline"><input type="hidden" name="action" value="login"><input type="hidden" name="sid" value="<?= $sid ?>"><button class="p-btn is-plain" type="submit">Create login</button></form><?php endif; ?>
+        <form method="post" class="p-inline" data-confirm="Delete this student and their attendance, leave and unpaid fees? This cannot be undone."><input type="hidden" name="action" value="delete"><input type="hidden" name="sid" value="<?= $sid ?>"><button class="p-btn is-danger" type="submit">Delete student</button></form></div>
+        <?php portal_close(); exit;
+    }
+    $s = $s ?: ['id' => '', 'session' => date('Y') . '-' . (date('Y') + 1), 'section' => 'A']; $v = fn($k) => (string)($s[$k] ?? '');
+    $input = fn($k, $type = 'text', $attrs = '') => field(STUDENT_TEXT[$k][0], $k, $type, $v($k), $attrs . (is_array($type) ? '' : ' maxlength="' . STUDENT_TEXT[$k][1] . '"'));
+    $subs = []; foreach (q('SELECT id, optional_subjects o, fourth_subjects f FROM academics_programs')->fetchAll() as $r) foreach (['o', 'f'] as $k) foreach (json_decode($r[$k] ?? '[]', true) ?: [] as $x) $subs[$k][programs()[$r['id']]][$x] = subject_en($x);
+    portal_open($s['id'] ? 'Edit student' : 'Add student', 'students', '', '<a class="p-btn is-plain" href="' . BASE_URL . '/admin/students' . ($s['id'] ? '?id=' . h(urlencode($s['id'])) : '') . '">Cancel</a>'); $chosen = explode(',', $v('optional_subject')); ?>
+    <form method="post" enctype="multipart/form-data"><input type="hidden" name="action" value="save"><input type="hidden" name="sid" value="<?= h($s['id']) ?>">
+        <section class="p-card p-form"><h2 style="margin:0">Academic</h2><div class="p-row"><?= $input('name', 'text', 'required') ?><?= $input('roll', 'text', 'required') ?><?= $input('regno') ?></div><div class="p-row"><?= field('Class', 'class', ['' => 'Choose a class'] + $classOpts, $v('program_id') . '|' . $v('year'), 'required') ?><?= $input('section') ?><?= $input('session') ?></div>
+            <div class="p-row"><div class="p-field"><label for="el">Electives</label><select id="el" name="electives[]" multiple size="6"><?php foreach ($subs['o'] ?? [] as $g => $o): ?><optgroup label="<?= h($g) ?>"><?php foreach ($o as $x => $l): ?><option value="<?= h($x) ?>"<?= in_array($x, $chosen, true) && $g === (programs()[$v('program_id')] ?? $g) ? ' selected' : '' ?>><?= h($l) ?></option><?php endforeach; ?></optgroup><?php endforeach; ?></select><small>Hold Ctrl (or Cmd) to choose more than one. Leave empty if not decided.</small></div>
+            <div class="p-field"><label for="fo">4th subject (HSC)</label><select id="fo" name="fourth_subject"><option value="">None</option><?php foreach ($subs['f'] ?? [] as $g => $o): ?><optgroup label="<?= h($g) ?>"><?php foreach ($o as $x => $l): ?><option value="<?= h($x) ?>"<?= $x === $v('fourth_subject') && $g === (programs()[$v('program_id')] ?? $g) ? ' selected' : '' ?>><?= h($l) ?></option><?php endforeach; ?></optgroup><?php endforeach; ?></select></div></div><?= $input('institution') ?></section>
+        <section class="p-card p-form"><h2 style="margin:0">Personal</h2><div class="p-row"><?= $input('dob', 'date') ?><?= $input('religion', array_combine(RELIGIONS, RELIGIONS)) ?><?= $input('blood_group', array_combine(BLOOD, BLOOD)) ?></div><div class="p-row"><?= $input('nid') ?><?= $input('birth_cert') ?></div><div class="p-row"><?= $input('phone', 'tel') ?><?= $input('email', 'email') ?></div><div class="p-row"><?= $input('present_addr') ?><?= $input('permanent_addr') ?></div><?= field('Photo', 'photo', 'file', '', 'accept="image/jpeg,image/png,image/webp"', 'JPG, PNG or WEBP, up to 2 MB.' . ($v('photo_url') ? ' Leave empty to keep the current photo.' : '')) ?></section>
+        <section class="p-card p-form"><h2 style="margin:0">Family</h2><?php foreach (['father', 'mother'] as $w): ?><div class="p-row"><?= $input("{$w}_name") ?><?= $input("{$w}_phone", 'tel') ?><?= $input("{$w}_occ") ?><?= $input("{$w}_nid") ?></div><?php endforeach; ?><div class="p-row"><?= $input('guardian_name') ?><?= $input('guardian_phone', 'tel') ?><?= $input('guardian_rel') ?></div></section>
+        <button class="p-btn" type="submit">Save student</button></form>
+    <?php portal_close(); exit;
+}
+$class = get('class'); $find = get('q'); $page = max(1, (int)get('page')); $w = ['1']; $par = [];
+if (isset($classOpts[$class])) { [$w[], $w[]] = ['program_id = ?', 'year = ?']; array_push($par, ...explode('|', $class)); } elseif ($find === '') $w[] = "year <> 'left'";
+if ($find !== '') { $like = '%' . addcslashes($find, '%_\\') . '%'; $w[] = '(name LIKE ? OR roll LIKE ? OR regno LIKE ? OR phone LIKE ? OR guardian_phone LIKE ?)'; array_push($par, $like, $like, $like, $like, $like); }
+$sql = ' FROM students WHERE ' . implode(' AND ', $w); $total = (int)q("SELECT COUNT(*)$sql", $par)->fetchColumn(); $per = 50;
+$rows = q("SELECT *$sql ORDER BY program_id, year, section, LENGTH(roll), roll " . (get('csv') ? '' : "LIMIT $per OFFSET " . ($page - 1) * $per), $par)->fetchAll();
+if (get('csv')) { $keys = [...array_keys(STUDENT_TEXT), 'optional_subject', 'fourth_subject']; csv_out('students', ['Class', ...array_map(fn($k) => STUDENT_TEXT[$k][0] ?? ucfirst(str_replace('_', ' ', $k)), $keys)], array_map(fn($r) => [class_label($r['program_id'], $r['year']), ...array_map(fn($k) => $r[$k], $keys)], $rows)); }
+portal_open('Students', 'students', number_format($total) . ' shown.', '<a class="p-btn is-plain" href="?import=1">Import</a><a class="p-btn" href="?edit=new">Add student</a>'); ?>
+<div class="p-card"><form class="p-filter" method="get"><?= field('Class', 'class', ['' => 'All current students'] + $classOpts, $class, 'data-autosubmit') ?><?= field('Name, roll, registration or phone', 'q', 'search', $find) ?><button class="p-btn is-plain" type="submit">Search</button><button class="p-btn is-plain" type="submit" name="csv" value="1">Download CSV</button></form>
+<?php if (!$rows) echo empty_note($find || $class ? 'No students match.' : 'No students yet. Add or import them, or approve an application.'); else { ?><div class="p-scroll"><table class="p-table"><thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Session</th><th>Phone</th></tr></thead><tbody><?php foreach ($rows as $r): ?><tr><td><?= h($r['roll']) ?></td><td><a class="p-link" href="?id=<?= h(urlencode($r['id'])) ?>"><?= h($r['name']) ?></a></td><td><?= h(class_label($r['program_id'], $r['year'], (string)$r['section'])) ?></td><td><?= h($r['session']) ?></td><td><?= h($r['phone'] ?: $r['guardian_phone'] ?: '—') ?></td></tr><?php endforeach; ?></tbody></table></div>
+<?php if ($total > $per): $link = fn($n) => '?' . h(http_build_query(['class' => $class, 'q' => $find, 'page' => $n])); ?><p><?php if ($page > 1): ?><a class="p-btn is-plain is-small" href="<?= $link($page - 1) ?>">Previous</a> <?php endif; ?>Page <?= $page ?> of <?= ceil($total / $per) ?> <?php if ($page * $per < $total): ?><a class="p-btn is-plain is-small" href="<?= $link($page + 1) ?>">Next</a><?php endif; ?></p><?php endif; } ?></div>
+<details class="p-card"><summary class="p-link">Move a whole class up a year</summary><form class="p-filter" method="post" style="margin-top:14px" data-confirm="Move every student in this class up a year?"><input type="hidden" name="action" value="promote"><div class="p-field"><label for="pc">Class</label><select id="pc" name="class"><?= options(year_options()) ?></select></div><button class="p-btn is-plain" type="submit">Move up</button></form><p class="p-empty">Start with the final year. HSC 2nd Year and Degree 3rd Year move to "Left college".</p></details>
+<?php portal_close();

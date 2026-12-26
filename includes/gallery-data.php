@@ -5,27 +5,10 @@
  * Falls back to sample data if DB is unavailable.
  */
 
+require_once __DIR__ . '/config.php';
+
 /* ── DB connection ──────────────────────────────────────────────────── */
-function pmdc_gallery_db() {
-    static $pdo = null;
-    if ($pdo) return $pdo;
-    
-    // Include config if not already included
-    if (!defined('DB_NAME')) {
-        require_once dirname(__DIR__) . '/includes/config.php';
-    }
-    
-    try {
-        $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-        $pdo = new PDO($dsn, DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
-    } catch (PDOException $e) {
-        return null;
-    }
-    return $pdo;
-}
+function pmdc_gallery_db() { return db(); }
 
 /* ── Ensure table exists ────────────────────────────────────────────── */
 function pmdc_gallery_init() {
@@ -99,19 +82,4 @@ function pmdc_gallery_delete($id) {
     }
     $del = $db->prepare("DELETE FROM gallery_photos WHERE id = ?");
     return $del->execute([$id]);
-}
-
-/* ── Admin: update photo ────────────────────────────────────────────── */
-function pmdc_gallery_update($id, $title, $year, $date) {
-    $db = pmdc_gallery_db();
-    if (!$db) return false;
-    $stmt = $db->prepare("UPDATE gallery_photos SET title=?, year=?, date_uploaded=? WHERE id=?");
-    return $stmt->execute([$title, $year, $date, $id]);
-}
-
-/* ── Helper: get photo URL (handles both DB and sample) ─────────────── */
-function pmdc_gallery_url($photo, $thumb = false, $base = '') {
-    if (!empty($photo['is_external'])) return $photo['filename'];
-    $file = $thumb ? 'thumbs/' . $photo['filename'] : $photo['filename'];
-    return $base . 'uploads/gallery/' . $file;
 }

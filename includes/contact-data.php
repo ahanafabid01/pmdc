@@ -6,19 +6,7 @@
 require_once __DIR__ . '/config.php';
 
 /* ── DB connection ──────────────────────────────────────────────────── */
-function pmdc_contact_db() {
-    static $pdo = null;
-    if ($pdo) return $pdo;
-    try {
-        $pdo = new PDO('mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4', DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
-    } catch (PDOException $e) {
-        return null;
-    }
-    return $pdo;
-}
+function pmdc_contact_db() { return db(); }
 
 /* ── Ensure table exists ────────────────────────────────────────────── */
 function pmdc_contact_init() {
@@ -52,29 +40,3 @@ function pmdc_contact_insert($data) {
         $data['message']
     ]);
 }
-
-function pmdc_contact_get_all() {
-    pmdc_contact_init();
-    $db = pmdc_contact_db();
-    if (!$db) return [];
-
-    $stmt = $db->query("SELECT * FROM contact_messages ORDER BY created_at DESC");
-    return $stmt->fetchAll();
-}
-
-function pmdc_contact_mark_read($id) {
-    $db = pmdc_contact_db();
-    if (!$db) return false;
-
-    $stmt = $db->prepare("UPDATE contact_messages SET is_read = 1 WHERE id = ?");
-    return $stmt->execute([$id]);
-}
-
-function pmdc_contact_delete($id) {
-    $db = pmdc_contact_db();
-    if (!$db) return false;
-
-    $stmt = $db->prepare("DELETE FROM contact_messages WHERE id = ?");
-    return $stmt->execute([$id]);
-}
-?>

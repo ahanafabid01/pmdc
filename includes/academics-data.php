@@ -8,20 +8,7 @@ if (!defined('DB_NAME')) {
     require_once __DIR__ . '/config.php';
 }
 
-function pmdc_academics_db() {
-    static $pdo = null;
-    if ($pdo) return $pdo;
-    try {
-        $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-        $pdo = new PDO($dsn, DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
-    } catch (PDOException $e) {
-        return null;
-    }
-    return $pdo;
-}
+function pmdc_academics_db() { return db(); }
 
 function pmdc_academics_init() {
     $db = pmdc_academics_db();
@@ -199,46 +186,13 @@ function pmdc_academics_get_all($type = null) {
     return $formatted;
 }
 
-function pmdc_academics_save($data) {
-    pmdc_academics_init();
-    $db = pmdc_academics_db();
-    if (!$db) return false;
-
-    $stmt = $db->prepare("INSERT INTO academics_programs 
-        (id, type, name, bengali_name, full_name, icon, accent_color, conductor, compulsory_subjects, compulsory_codes, optional_subjects, optional_note, fourth_subjects, fourth_note, subject_codes) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON DUPLICATE KEY UPDATE 
-        name=VALUES(name), bengali_name=VALUES(bengali_name), full_name=VALUES(full_name), icon=VALUES(icon), 
-        accent_color=VALUES(accent_color), conductor=VALUES(conductor), compulsory_subjects=VALUES(compulsory_subjects),
-        compulsory_codes=VALUES(compulsory_codes), optional_subjects=VALUES(optional_subjects),
-        optional_note=VALUES(optional_note), fourth_subjects=VALUES(fourth_subjects), fourth_note=VALUES(fourth_note),
-        subject_codes=VALUES(subject_codes)");
-
-    return $stmt->execute([
-        $data['id'],
-        $data['type'],
-        $data['name'],
-        $data['bengali'],
-        $data['full'] ?? '',
-        $data['icon'] ?? 'fas fa-book',
-        $data['accent'] ?? '#2563eb',
-        $data['conductor'] ?? '',
-        json_encode($data['compulsory'] ?? [], JSON_UNESCAPED_UNICODE),
-        json_encode($data['compulsory_codes'] ?? [], JSON_UNESCAPED_UNICODE),
-        json_encode($data['optional'] ?? [], JSON_UNESCAPED_UNICODE),
-        $data['optional_note'] ?? '',
-        json_encode($data['fourth'] ?? [], JSON_UNESCAPED_UNICODE),
-        $data['fourth_note'] ?? '',
-        json_encode($data['subject_codes'] ?? [], JSON_UNESCAPED_UNICODE),
-    ]);
+/** Name of a programme in the visitor's language. */
+function program_name(array $p): string {
+    if ($p['type'] === 'hsc') return t($p['bengali'], $p['name']);
+    $bn = ['BA' => 'বিএ', 'BSS' => 'বিএসএস', 'BSc' => 'বিএসসি', 'BMT' => 'বিএমটি'][$p['name']] ?? $p['name'];
+    return t($bn, $p['name']) . ', ' . t($p['bengali'], $p['full']);
 }
-
-function pmdc_academics_delete($id, $type) {
-    pmdc_academics_init();
-    $db = pmdc_academics_db();
-    if (!$db) return false;
-
-    $stmt = $db->prepare("DELETE FROM academics_programs WHERE id = ? AND type = ?");
-    return $stmt->execute([$id, $type]);
-}
-?>
+/** One column of subjects with their paper codes. */
+function subject_list(string $title, array $subjects, array $codes = [], string $note = ''): void { ?>
+<div><h3><?= h($title) ?><?php if ($note !== ''): ?><small><?= h($note) ?></small><?php endif; ?></h3><ul><?php foreach (array_unique($subjects) as $s): $c = $codes[trim(preg_replace('/\s*\(.*$/u', '', $s))] ?? []; ?><li><?= h(t_pair($s)) ?><span><?= h(num($c['only'] ?? implode(', ', array_filter([$c['1st'] ?? '', $c['2nd'] ?? ''])))) ?></span></li><?php endforeach; ?></ul></div>
+<?php }

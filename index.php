@@ -1,368 +1,60 @@
 <?php
-require_once __DIR__ . '/includes/config.php';
-$page       = 'home';
-$page_title = 'Phulpur Mohila Degree College | Excellence in Education';
 require_once __DIR__ . '/includes/announcements-data.php';
-$ticker_notices = array_slice(pmdc_get_published_announcements(), 0, 5);
-include 'includes/header.php';
-?>
-
-    <!-- ══════════════════ HERO ══════════════════ -->
-    <header class="hero" id="home">
-        <div class="hero-slider" aria-hidden="true">
-            <div class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1920&q=80');"></div>
-            <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=1920&q=80');"></div>
-            <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1920&q=80');"></div>
-            <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=1920&q=80');"></div>
-            <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1920&q=80');"></div>
+require_once __DIR__ . '/includes/academics-data.php';
+require_once __DIR__ . '/includes/registration-data.php';
+$notices = array_slice(pmdc_get_published_announcements(), 0, 7);
+$open    = array_filter(['hsc' => reg_get_status('hsc'), 'degree' => reg_get_status('degree')], fn($r) => $r['state'] === 'open');
+// What is coming: admission deadlines, exams, events and holidays
+$next = [];
+foreach ($open as $k => $r) if (!empty($r['close_date'])) $next[] = [$r['close_date'], $k === 'hsc' ? t('এইচএসসি ভর্তির আবেদন শেষ', 'HSC applications close') : t('ডিগ্রি ভর্তির আবেদন শেষ', 'Degree applications close'), 'apply/' . $k];
+foreach (q('SELECT e.name, MIN(s.exam_date) d FROM exam_schedule s JOIN exams e ON e.id = s.exam_id GROUP BY e.id, e.name HAVING d >= CURDATE() ORDER BY d LIMIT 2')->fetchAll() as $r) $next[] = [$r['d'], $r['name'] . t(' শুরু', ' begins'), 'academic/exam-routine'];
+foreach (q('SELECT * FROM holidays WHERE date >= CURDATE() ORDER BY date LIMIT 3')->fetchAll() as $r) $next[] = [$r['date'], t($r['name_bn'] ?: $r['name_en'], $r['name_en']), 'academic/holiday-list'];
+sort($next); $next = array_slice($next, 0, 4);
+$page = 'home'; $hero = true;
+include 'includes/header.php'; ?>
+<section class="wrap hero">
+    <div>
+        <h1><?= t('<span>ফুলপুরের মেয়েদের</span> এইচএসসি ও ডিগ্রি পড়ার কলেজ', 'HSC and degree study for the <span>women of Phulpur</span>') ?></h1>
+        <p><?= t('১৯৯৪ সালে এলাকার সব মতের মানুষ মিলে গড়া। এইচএসসিতে বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা, ডিগ্রিতে বিএ, বিএসএস, বিএসসি ও বিএমটি।', 'Built in 1994 by people of every political side. Science, Humanities and Business Studies at HSC, then BA, BSS, BSc and BMT.') ?></p>
+        <div class="btns">
+            <?php if ($open): ?><a class="btn" href="<?= BASE_URL ?>/apply/<?= array_key_first($open) ?>"><?= t('ভর্তির আবেদন করুন', 'Apply for admission') ?></a><?php else: ?><a class="btn" href="<?= BASE_URL ?>/academic"><?= t('বিভাগ ও বিষয় দেখুন', 'See programmes and subjects') ?></a><?php endif; ?>
+            <a class="btn btn-ghost" href="<?= BASE_URL ?>/results"><?= t('ফলাফল দেখুন', 'Check a result') ?></a>
         </div>
-        <button class="hero-slider-btn hero-slider-prev" type="button" aria-label="Previous hero image">
-            <i class="fas fa-chevron-left"></i>
-        </button>
-        <button class="hero-slider-btn hero-slider-next" type="button" aria-label="Next hero image">
-            <i class="fas fa-chevron-right"></i>
-        </button>
-        <div class="container">
-            <div class="hero-content">
-                <div class="hero-kicker" data-i18n="home.hero.kicker">১৯৯৪ সালে প্রতিষ্ঠিত</div>
-                <h1 data-i18n="home.hero.h1" data-i18n-html="true">
-                    মানসম্পন্ন শিক্ষার মাধ্যমে<br>
-                    <em>নারীর ক্ষমতায়ন</em>
-                </h1>
-                <p class="hero-desc" data-i18n="home.hero.desc">
-                    ফুলপুর মহিলা ডিগ্রি কলেজ — ফুলপুরের নারী শিক্ষার এক নির্ভরযোগ্য প্রতিষ্ঠান। আমরা নিরাপদ ও সুশৃঙ্খল পরিবেশে মহিলা শিক্ষার্থীদের জন্য এইচএসসি ও ডিগ্রি প্রোগ্রাম পরিচালনা করি।
-                </p>
-
-
-            </div>
-        </div>
-    </header>
-
-    <!-- ══════════════════ NOTICE TICKER ══════════════════ -->
-    <?php if (!empty($ticker_notices)): ?>
-    <div class="notice-ticker" id="noticeTicker">
-        <div class="nt-label">
-            <i class="fas fa-bell"></i>
-            <span data-i18n="ticker.label">নোটিশ</span>
-        </div>
-        <div class="nt-track-wrap">
-            <div class="nt-track" id="ntTrack">
-                <?php foreach ($ticker_notices as $n): ?>
-                <a href="pages/announcement-detail.php?id=<?php echo urlencode((string)$n['id']); ?>" class="nt-item">
-                    <span class="nt-dot"></span>
-                    <?php echo htmlspecialchars($n['title'], ENT_QUOTES, 'UTF-8'); ?>
-                    <span class="nt-sep">|</span>
-                </a>
-                <?php endforeach; ?>
-                <?php /* Duplicate for seamless loop */ ?>
-                <?php foreach ($ticker_notices as $n): ?>
-                <a href="pages/announcement-detail.php?id=<?php echo urlencode((string)$n['id']); ?>" class="nt-item" aria-hidden="true">
-                    <span class="nt-dot"></span>
-                    <?php echo htmlspecialchars($n['title'], ENT_QUOTES, 'UTF-8'); ?>
-                    <span class="nt-sep">|</span>
-                </a>
-                <?php endforeach; ?>
-            </div>
-        </div>
-        <a href="pages/announcements.php" class="nt-all" data-i18n="ticker.all">সব দেখুন <i class="fas fa-chevron-right"></i></a>
     </div>
-    <?php endif; ?>
+    <figure><img src="<?= asset('images/kantha.svg') ?>" width="800" height="800" fetchpriority="high" alt="<?= t('নকশি কাঁথার ফোঁড়ে আঁকা একটি ফুল', 'A flower in nakshi kantha embroidery, the running stitch quilts of Mymensingh') ?>"></figure>
+</section>
 
-    <!-- ══════════════════ ABOUT ══════════════════ -->
-    <section id="about" class="section-padding">
-        <div class="container">
-            <div class="section-head reveal">
-                <div class="section-kicker" data-i18n="home.about.kicker">আমাদের কলেজ সম্পর্কে</div>
-                <h2 data-i18n="home.about.h2" data-i18n-html="true">ফুলপুরে নারী শিক্ষার<br>একটি ঐতিহ্য</h2>
-            </div>
-            <div class="about-grid reveal">
-                <div class="about-img-wrap">
-                    <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&q=80" alt="PMDC College Library">
-                </div>
-                <div class="about-text">
-                    <p class="lead" data-i18n="home.about.p1">
-                        ফুলপুর মহিলা ডিগ্রি কলেজ ১৯৯৪ সালে সকল রাজনৈতিক দলের মানুষের সম্মিলিত প্রচেষ্টায় প্রতিষ্ঠিত হয়, যার লক্ষ্য ছিল ফুলপুরের নারীদের পুরুষের সমকক্ষে উচ্চশিক্ষার সুযোগ দেওয়া।
-                    </p>
-                    <p class="lead" data-i18n="home.about.p2">
-                        ডিগ্রি প্রোগ্রাম (বিএ, বিএসএস, বিএসসি) ২০০৩-২০০৪ শিক্ষাবর্ষ থেকে শুরু হয় এবং এইচএসসি, ব্যবসায় ব্যবস্থাপনা ও প্রযুক্তি (বিএমটি) সহ ২০০৪-২০০৫ শিক্ষাবর্ষ থেকে চালু হয়। কলেজে অভিজ্ঞ শিক্ষকমণ্ডলী, সুশৃঙ্খল প্রশাসন, শক্তিশালী নিরাপত্তা, বড় কম্পিউটার ল্যাব, পাঠাগার এবং সিসিটিভি নজরদারি রয়েছে।
-                    </p>
-                    <ul class="feature-list">
-                        <li><i class="fas fa-check-circle"></i> <span data-i18n="home.about.feat1">ফুলপুর, ময়মনসিংহে শুধুমাত্র মহিলাদের ক্যাম্পাস</span></li>
-                        <li><i class="fas fa-check-circle"></i> <span data-i18n="home.about.feat2">এইচএসসি এবং ডিগ্রি প্রোগ্রাম প্রদান</span></li>
-                        <li><i class="fas fa-check-circle"></i> <span data-i18n="home.about.feat3">অভিজ্ঞ ও প্রশিক্ষিত শিক্ষকমণ্ডলী</span></li>
-                        <li><i class="fas fa-check-circle"></i> <span data-i18n="home.about.feat4">বড় কম্পিউটার ল্যাব, পাঠাগার ও সিসিটিভি</span></li>
-                        <li><i class="fas fa-check-circle"></i> <span data-i18n="home.about.feat5">সুশৃঙ্খল ও নিরাপদ শিক্ষা পরিবেশ</span></li>
-                    </ul>
-                    <a href="pages/about.php" class="btn btn-ghost">
-                        <span data-i18n="home.about.btn">আমাদের ইতিহাস পড়ুন</span> <i class="fas fa-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
+<section class="band"><div class="wrap sec desk">
+    <div>
+        <div class="sec-head"><h2><?= t('নোটিশ', 'Notices') ?></h2><a href="<?= BASE_URL ?>/announcement"><?= t('সব নোটিশ', 'All notices') ?></a></div>
+        <?php if ($notices): notice_rows($notices); else: ?><p class="empty"><?= t('এখন কোনো নোটিশ নেই।', 'There are no notices at the moment.') ?></p><?php endif; ?>
+    </div>
+    <div>
+        <div class="sec-head"><h2><?= t('দরকারি পাতা', 'Look up') ?></h2></div>
+        <ul class="rows links">
+            <?php foreach (['academic/class-routine' => t('ক্লাস রুটিন', 'Class routine'), 'academic/exam-routine' => t('পরীক্ষার রুটিন', 'Exam routine'), 'academic/admit-card' => t('প্রবেশপত্র', 'Admit card'), 'academic/syllabus' => t('সিলেবাস', 'Syllabus'), 'apply/status' => t('আবেদনের অবস্থা', 'Application status')] as $p => $l): ?><li><a href="<?= BASE_URL . "/$p" ?>"><?= $l ?></a></li><?php endforeach; ?>
+        </ul>
+        <?php if ($next): ?><h3 class="sub"><?= t('সামনে', 'Coming up') ?></h3>
+        <ul class="rows links"><?php foreach ($next as [$d, $l, $p]): ?><li><a href="<?= BASE_URL . "/$p" ?>"><?= h($l) ?><small><?= ldate($d, 'j F') ?></small></a></li><?php endforeach; ?></ul><?php endif; ?>
+    </div>
+</div></section>
 
-    <!-- ══════════════════ WHY CHOOSE PMDC ══════════════════ -->
-    <section class="section-padding section-alt">
-        <div class="container">
-            <div class="section-head reveal">
-                <div class="section-kicker" data-i18n="home.why.kicker">কেন পিএমডিসি</div>
-                <h2 data-i18n="home.why.h2">নারীর সাফল্যের জন্য নির্মিত</h2>
-                <p data-i18n="home.why.sub">আমরা যা করি তার সবকিছু একাডেমিক উৎকর্ষতা, নিরাপত্তা এবং প্রতিটি শিক্ষার্থীর ক্ষমতায়নকে কেন্দ্র করে।</p>
-            </div>
-            <div class="why-grid">
-                <div class="why-card reveal">
-                    <div class="why-icon blue"><i class="fas fa-award"></i></div>
-                    <h3 data-i18n="home.why.c1.h">বোর্ড অনুমোদিত প্রোগ্রাম</h3>
-                    <p data-i18n="home.why.c1.p">সমস্ত প্রোগ্রাম বাংলাদেশ শিক্ষা বোর্ডের অধীনে স্বীকৃত, যা আপনার যোগ্যতাকে জাতীয়ভাবে বৈধ ও সম্মানিত করে।</p>
-                </div>
-                <div class="why-card reveal">
-                    <div class="why-icon gold"><i class="fas fa-chalkboard-teacher"></i></div>
-                    <h3 data-i18n="home.why.c2.h">যোগ্য শিক্ষকমণ্ডলী</h3>
-                    <p data-i18n="home.why.c2.p">আমাদের শিক্ষকমণ্ডলী বছরের পর বছরের অভিজ্ঞতা ও নিষ্ঠা নিয়ে প্রতিটি শিক্ষার্থীকে ব্যক্তিগত মনোযোগ দেন।</p>
-                </div>
-                <div class="why-card reveal">
-                    <div class="why-icon green"><i class="fas fa-shield-alt"></i></div>
-                    <h3 data-i18n="home.why.c3.h">নিরাপদ ক্যাম্পাস</h3>
-                    <p data-i18n="home.why.c3.p">একটি শুধুমাত্র মহিলাদের ক্যাম্পাস পরিবেশ যা নিরাপত্তা, স্বস্তি এবং বিঘ্নমুক্ত শিক্ষার অভিজ্ঞতাকে অগ্রাধিকার দেয়।</p>
-                </div>
-                <div class="why-card reveal">
-                    <div class="why-icon purple"><i class="fas fa-laptop"></i></div>
-                    <h3 data-i18n="home.why.c4.h">আধুনিক সুবিধাসমূহ</h3>
-                    <p data-i18n="home.why.c4.p">সুসজ্জিত বিজ্ঞান ল্যাব, তথ্য প্রযুক্তি অবকাঠামো এবং আধুনিক শিক্ষার চাহিদা পূরণে সমৃদ্ধ পাঠাগার।</p>
-                </div>
-                <div class="why-card reveal">
-                    <div class="why-icon red"><i class="fas fa-hand-holding-heart"></i></div>
-                    <h3 data-i18n="home.why.c5.h">বৃত্তি কার্যক্রম</h3>
-                    <p data-i18n="home.why.c5.p">মেধা ও প্রয়োজন ভিত্তিক বৃত্তি প্রদান করা হয় যাতে মেধাবী শিক্ষার্থীরা আর্থিক বাধা ছাড়াই শিক্ষা চালিয়ে যেতে পারে।</p>
-                </div>
-                <div class="why-card reveal">
-                    <div class="why-icon teal"><i class="fas fa-users"></i></div>
-                    <h3 data-i18n="home.why.c6.h">শক্তিশালী সম্প্রদায়</h3>
-                    <p data-i18n="home.why.c6.p">একটি সক্রিয় প্রাক্তন শিক্ষার্থী নেটওয়ার্ক এবং পারস্পরিক সহায়তার সংস্কৃতি যা স্নাতকের পরেও অব্যাহত থাকে।</p>
-                </div>
-            </div>
-        </div>
-    </section>
+<section class="wrap sec split">
+    <h2><?= t('যা পড়ানো হয়', 'What you can study') ?></h2>
+    <div>
+        <?php foreach (['hsc' => t('এইচএসসি, দুই বছর', 'HSC, two years'), 'degree' => t('ডিগ্রি, তিন বছর, জাতীয় বিশ্ববিদ্যালয়', 'Degree, three years, National University')] as $type => $label): ?>
+        <h3 class="sub"><?= $label ?></h3>
+        <ul class="rows prog"><?php foreach (pmdc_academics_get_all($type) as $p): ?><li><a href="<?= BASE_URL . "/$type-program#" . h($p['id']) ?>"><b><?= h(program_name($p)) ?></b><span><?= h(implode(', ', array_unique(array_map('t_pair', $p['optional'] ?: $p['compulsory'])))) ?></span></a></li><?php endforeach; ?></ul>
+        <?php endforeach; ?>
+    </div>
+</section>
 
-    <!-- ══════════════════ ACADEMICS ══════════════════ -->
-    <section id="academics" class="section-padding">
-        <div class="container">
-            <div class="section-head reveal">
-                <div class="section-kicker" data-i18n="home.hsc.kicker">এইচএসসি ও ডিগ্রি প্রোগ্রাম</div>
-                <h2 data-i18n="home.hsc.h2">বিভাগসমূহ</h2>
-                <p data-i18n="home.hsc.sub">একাদশ-দ্বাদশ শ্রেণির জন্য আপনার একাডেমিক বিভাগ বেছে নিন, অথবা কলেজের ডিগ্রি প্রোগ্রামগুলো অন্বেষণ করুন।</p>
-            </div>
-            <div class="programs-grid">
-
-                <!-- Science -->
-                <article class="program-card reveal">
-                    <div class="program-img">
-                        <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&q=80" alt="Science Group">
-                        <div class="program-img-overlay"></div>
-                        <span class="program-img-tag tag-sci"><i class="fas fa-flask"></i> <span data-i18n="home.sci.h3">বিজ্ঞান বিভাগ</span></span>
-                    </div>
-                    <div class="program-content">
-                        <h3 data-i18n="home.sci.h3">বিজ্ঞান বিভাগ</h3>
-                        <p data-i18n="home.sci.p">পদার্থ, রসায়ন, জীববিজ্ঞান ও উচ্চতর গণিত — পরবর্তী প্রজন্মের বিজ্ঞানী, ডাক্তার ও প্রকৌশলী গড়ে তোলে। বিষয় কোড: 174–179, 265–266.</p>
-                        <a href="<?= BASE_URL ?>/academic/class-routine#groups" class="read-more"><span data-i18n="home.viewsubjects">বিষয়সমূহ দেখুন</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <!-- Commerce -->
-                <article class="program-card reveal">
-                    <div class="program-img">
-                        <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80" alt="Commerce Group">
-                        <div class="program-img-overlay"></div>
-                        <span class="program-img-tag tag-com"><i class="fas fa-briefcase"></i> <span data-i18n="home.com.h3">ব্যবসায় শিক্ষা</span></span>
-                    </div>
-                    <div class="program-content">
-                        <h3 data-i18n="home.com.h3">ব্যবসায় শিক্ষা বিভাগ</h3>
-                        <p data-i18n="home.com.p">হিসাব বিজ্ঞান, ব্যবসায়নীতি ও প্রয়োগ, মার্কেটিং, অর্থনীতি ও ভূগোল — আগামীর ব্যবসায়িক নেতৃত্ব গড়ে তোলে। বিষয় কোড: 253–254, 277–278, 286–293.</p>
-                        <a href="<?= BASE_URL ?>/academic/class-routine#groups" class="read-more"><span data-i18n="home.viewsubjects">বিষয়সমূহ দেখুন</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <!-- Humanities -->
-                <article class="program-card reveal">
-                    <div class="program-img">
-                        <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=600&q=80" alt="Humanities Group">
-                        <div class="program-img-overlay"></div>
-                        <span class="program-img-tag tag-hum"><i class="fas fa-book"></i> <span data-i18n="home.hum.h3">মানবিক বিভাগ</span></span>
-                    </div>
-                    <div class="program-content">
-                        <h3 data-i18n="home.hum.h3">মানবিক বিভাগ</h3>
-                        <p data-i18n="home.hum.p">পৌরনীতি, অর্থনীতি, যুক্তিবিদ্যা, সমাজকর্ম, ইতিহাস, ভূগোল ও ইসলাম শিক্ষা — চিন্তাশীল নাগরিক ও সহানুভূতিশীল সামাজিক চিন্তাবিদ গড়ে তোলে। বিষয় কোড: 109–118, 269–305.</p>
-                        <a href="<?= BASE_URL ?>/academic/class-routine#groups" class="read-more"><span data-i18n="home.viewsubjects">বিষয়সমূহ দেখুন</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <!-- Compulsory -->
-                <article class="program-card reveal">
-                    <div class="program-img">
-                        <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=600&q=80" alt="Compulsory Subjects">
-                        <div class="program-img-overlay"></div>
-                        <span class="program-img-tag tag-comp"><i class="fas fa-book-open"></i> <span data-i18n="home.comp.h3">বাধ্যতামূলক বিষয়</span></span>
-                    </div>
-                    <div class="program-content">
-                        <h3 data-i18n="home.comp.h3">বাধ্যতামূলক বিষয়</h3>
-                        <p data-i18n="home.comp.p">সব শিক্ষার্থী তাদের বিভাগ নির্বিশেষে বাংলা ১ ও ২য় পত্র (১০১/১০২), ইংরেজি ১ ও ২য় পত্র (১০৭/১০৮) ও তথ্যপ্রযুক্তি (২৭৫) পড়েন।</p>
-                        <a href="pages/academics.php#groups" class="read-more"><span data-i18n="home.viewsubjects">বিষয়সমূহ দেখুন</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- ══════════════════ DEGREE PROGRAMS ══════════════════ -->
-    <section class="section-padding section-alt" id="degree">
-        <div class="container">
-            <div class="section-head reveal">
-                <div class="section-kicker" data-i18n="home.degree.kicker">ডিগ্রি প্রোগ্রামসমূহ</div>
-                <h2 data-i18n="home.degree.h2">স্নাতক ডিগ্রি (ডিগ্রি কোর্স)</h2>
-                <p data-i18n="home.degree.sub">বাংলাদেশ জাতীয় বিশ্ববিদ্যালয়ের অধীনে — ২০০৩-২০০৪ সাল থেকে ৩ বছরের ডিগ্রি প্রোগ্রাম।</p>
-            </div>
-            <div class="programs-grid">
-
-                <!-- BA -->
-                <article class="program-card reveal">
-                    <div class="program-img">
-                        <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=600&q=80" alt="Bachelor of Arts">
-                        <div class="program-img-overlay"></div>
-                        <span class="program-img-tag" style="background:rgba(124,58,237,.85);"><i class="fas fa-book"></i> <span data-i18n="home.ba.h3">কলা বিভাগ (বিএ)</span></span>
-                    </div>
-                    <div class="program-content">
-                        <h3 data-i18n="home.ba.h3">কলা বিভাগ (বিএ)</h3>
-                        <p data-i18n="home.ba.p">ইতিহাস, দর্শন, রাষ্ট্রবিজ্ঞান ও ইসলামিক স্টাডিজ — ৩ বছরের উদার কলা প্রোগ্রাম।</p>
-                        <a href="pages/degree-program.php" class="read-more"><span data-i18n="home.viewprog">প্রোগ্রাম দেখুন</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <!-- BSS -->
-                <article class="program-card reveal">
-                    <div class="program-img">
-                        <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80" alt="Bachelor of Social Science">
-                        <div class="program-img-overlay"></div>
-                        <span class="program-img-tag" style="background:rgba(37,99,235,.85);"><i class="fas fa-users"></i> <span data-i18n="home.bss.h3">সমাজবিজ্ঞান বিভাগ (বিএসএস)</span></span>
-                    </div>
-                    <div class="program-content">
-                        <h3 data-i18n="home.bss.h3">সমাজবিজ্ঞান বিভাগ (বিএসএস)</h3>
-                        <p data-i18n="home.bss.p">ইতিহাস, দর্শন, রাষ্ট্রবিজ্ঞান, ইসলামিক স্টাডিজ, অর্থনীতি ও সমাজকল্যাণ — সামাজিকভাবে সচেতন নেতৃত্ব গড়ে তোলে।</p>
-                        <a href="<?= BASE_URL ?>/academic/class-routine" class="read-more"><span data-i18n="home.viewprog">প্রোগ্রাম দেখুন</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <!-- BSc -->
-                <article class="program-card reveal">
-                    <div class="program-img">
-                        <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&q=80" alt="Bachelor of Science">
-                        <div class="program-img-overlay"></div>
-                        <span class="program-img-tag" style="background:rgba(5,150,105,.85);"><i class="fas fa-flask"></i> <span data-i18n="home.bsc.h3">বিজ্ঞান বিভাগ (বিএসসি)</span></span>
-                    </div>
-                    <div class="program-content">
-                        <h3 data-i18n="home.bsc.h3">বিজ্ঞান বিভাগ (বিএসসি)</h3>
-                        <p data-i18n="home.bsc.p">উদ্ভিদবিজ্ঞান, প্রাণিবিজ্ঞান ও রসায়ন — একটি কঠোর বিজ্ঞান প্রোগ্রাম।</p>
-                        <a href="pages/degree-program.php" class="read-more"><span data-i18n="home.viewprog">প্রোগ্রাম দেখুন</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-                <!-- BMT -->
-                <article class="program-card reveal">
-                    <div class="program-img">
-                        <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80" alt="Business Management & Technology">
-                        <div class="program-img-overlay"></div>
-                        <span class="program-img-tag" style="background:rgba(217,119,6,.85);"><i class="fas fa-briefcase"></i> <span data-i18n="home.bmt.h3">ব্যবসায় ব্যবস্থাপনা ও প্রযুক্তি (বিএমটি)</span></span>
-                    </div>
-                    <div class="program-content">
-                        <h3 data-i18n="home.bmt.h3">ব্যবসায় ব্যবস্থাপনা ও প্রযুক্তি (বিএমটি)</h3>
-                        <p data-i18n="home.bmt.p">হিসাব বিজ্ঞান, মার্কেটিং, অর্থনীতি, ব্যবসায়িক গণিত, কম্পিউটার অ্যাপ্লিকেশন ও ডিজিটাল টেকনোলজি — ব্যবসা ও প্রযুক্তির সমন্বয়ে আধুনিক প্রোগ্রাম।</p>
-                        <a href="<?= BASE_URL ?>/academic/class-routine" class="read-more"><span data-i18n="home.viewprog">প্রোগ্রাম দেখুন</span> <i class="fas fa-arrow-right"></i></a>
-                    </div>
-                </article>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- ══════════════════ NEWS & EVENTS ══════════════════ -->
-
-    <section id="news" class="section-padding">
-        <div class="container">
-            <div class="section-head reveal">
-                <div class="section-kicker" data-i18n="home.news.kicker">সর্বশেষ আপডেট</div>
-                <h2 data-i18n="home.news.h2">সংবাদ ও ইভেন্ট</h2>
-                <p data-i18n="home.news.sub">কলেজের সংবাদ, পরীক্ষার সময়সূচি এবং আসন্ন ইভেন্ট সম্পর্কে আপডেট থাকুন।</p>
-            </div>
-            <div class="news-grid">
-
-                <!-- News List -->
-                <div class="news-list reveal">
-                    <?php
-                    $all_announcements = pmdc_get_published_announcements();
-                    $news_count = 0;
-                    foreach ($all_announcements as $item):
-                        if ($item['category'] === 'event') continue;
-                        if ($news_count >= 3) break;
-                        $news_count++;
-                        $ts = strtotime($item['date']);
-                        $detailUrl = BASE_URL . '/announcement/' . ($item['slug'] ? $item['slug'] : $item['id']);
-                        
-                        $icon = 'fa-bell';
-                        if ($item['category'] === 'academic') $icon = 'fa-graduation-cap';
-                        if ($item['category'] === 'admission') $icon = 'fa-user-plus';
-                        
-                        $clean_body = trim(preg_replace('/\s+/', ' ', $item['body']));
-                        $excerpt = (strlen($clean_body) > 150) ? rtrim(substr($clean_body, 0, 149)) . '...' : $clean_body;
-                    ?>
-                    <div class="news-item">
-                        <div class="news-date-box">
-                            <span class="news-day"><?php echo date('d', $ts); ?></span>
-                            <span class="news-month"><?php echo date('M', $ts); ?></span>
-                        </div>
-                        <div class="news-details">
-                            <span class="news-tag tag-<?php echo htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8'); ?>">
-                                <i class="fas <?php echo $icon; ?>"></i> <?php echo htmlspecialchars($item['category_label'], ENT_QUOTES, 'UTF-8'); ?>
-                            </span>
-                            <h4><a href="<?php echo $detailUrl; ?>" style="color: inherit; text-decoration: none;"><?php echo htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8'); ?></a></h4>
-                            <p><?php echo htmlspecialchars($excerpt, ENT_QUOTES, 'UTF-8'); ?></p>
-                            <a href="<?php echo $detailUrl; ?>" class="read-more"><span data-i18n="home.news.readmore">আরও পড়ুন</span> <i class="fas fa-arrow-right"></i></a>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                    <?php if ($news_count === 0): ?>
-                    <p style="padding: 20px; color: var(--muted);">No recent updates available.</p>
-                    <?php endif; ?>
-                </div>
-
-                <!-- Events Sidebar -->
-                <aside class="events-sidebar reveal">
-                    <h3><i class="fas fa-calendar-star"></i> <span data-i18n="home.events.h3">আসন্ন অনুষ্ঠানসমূহ</span></h3>
-
-                    <?php
-                    $event_count = 0;
-                    foreach ($all_announcements as $item):
-                        if ($item['category'] !== 'event') continue;
-                        if ($event_count >= 3) break;
-                        $event_count++;
-                        $ts = strtotime($item['date']);
-                        $detailUrl = BASE_URL . '/announcement/' . ($item['slug'] ? $item['slug'] : $item['id']);
-                        
-                        $clean_body = trim(preg_replace('/\s+/', ' ', $item['body']));
-                        $excerpt = (strlen($clean_body) > 80) ? rtrim(substr($clean_body, 0, 79)) . '...' : $clean_body;
-                    ?>
-                    <div class="event-card">
-                        <h4><a href="<?php echo $detailUrl; ?>" style="color: inherit; text-decoration: none;"><?php echo htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8'); ?></a></h4>
-                        <div class="event-meta"><i class="fas fa-calendar-day"></i> <?php echo date('F d, Y', $ts); ?></div>
-                        <p><?php echo htmlspecialchars($excerpt, ENT_QUOTES, 'UTF-8'); ?></p>
-                    </div>
-                    <?php endforeach; ?>
-                    <?php if ($event_count === 0): ?>
-                    <p style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">No upcoming events.</p>
-                    <?php endif; ?>
-                </aside
-
-            </div>
-        </div>
-    </section>
-
-<?php include 'includes/footer.php'; ?>
+<section class="band"><div class="wrap sec split">
+    <h2><?= t('কলেজ সম্পর্কে', 'About the college') ?></h2>
+    <div>
+        <p class="lead"><?= t('ফুলপুরের মেয়েরা যেন ছেলেদের সমান সুযোগে উচ্চশিক্ষা নিতে পারে, সেই লক্ষ্যে ১৯৯৪ সালে কলেজটি প্রতিষ্ঠিত হয়। ডিগ্রি চালু হয় ২০০৩-০৪ শিক্ষাবর্ষে। ক্যাম্পাসটি শুধু মেয়েদের জন্য।', 'The college was founded in 1994 so that the girls of Phulpur could go on to higher education on equal terms with boys. Degree courses began in the 2003-04 session. The campus is for women only.') ?></p>
+        <p class="lead"><?= t('এখানে আছে বড় কম্পিউটার ল্যাব, পাঠাগার, বিজ্ঞানাগার ও সিসিটিভি নজরদারি।', 'It has a large computer lab, a library, science labs and CCTV.') ?></p>
+        <p><a href="<?= BASE_URL ?>/about"><?= t('ইতিহাস ও অধ্যক্ষের বার্তা', 'History and a message from the Principal') ?></a></p>
+    </div>
+</div></section>
+<?php include 'includes/footer.php';

@@ -1,151 +1,31 @@
 <?php
-$page       = 'about';
-$page_title = 'About Us | Phulpur Mohila Degree College';
-$page_css   = 'about.css';
-$base_path  = '../';
-include '../includes/header.php';
-?>
-
-    <!-- ══════════════════ PAGE HERO ══════════════════ -->
-    <section class="page-hero">
-        <div class="ph-overlay"></div>
-        <div class="container ph-content">
-            <div class="ph-kicker reveal" data-i18n="about.hero.kicker">পিএমডিসি সম্পর্কে</div>
-            <h1 class="reveal" data-i18n="about.hero.h1" data-i18n-html="true">১৯৯৪ সাল থেকে শিক্ষার মাধ্যমে<br>নারীর ক্ষমতায়ন</h1>
-            <p class="reveal" data-i18n="about.hero.desc">ফুলপুর মহিলা ডিগ্রি কলেজ — ফুলপুর, ময়মনসিংহের নারী শিক্ষার একটি নির্ভরযোগ্য প্রতিষ্ঠান.</p>
-        </div>
-    </section>
-
-
-    <!-- ══════════════════ PRINCIPAL'S MESSAGE ══════════════════ -->
-    <section class="section-padding">
-        <div class="container">
-            <div class="principal-grid">
-                <div class="principal-img-side reveal">
-                    <div class="principal-img-frame">
-                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&h=700&fit=crop&q=85"
-                             alt="Principal — Phulpur Mohila Degree College"
-                             loading="lazy">
-                        <div class="principal-name-plate">
-                            <div class="pnp-name">Rowshan Ara Begum</div>
-                            <div class="pnp-inst">Principal, Phulpur Mohila Degree College</div>
-                        </div>
-                    </div>
-                    <div class="quote-chip">
-                        <i class="fas fa-quote-left"></i>
-                    </div>
-                </div>
-
-                <div class="principal-text reveal">
-                    <div class="section-kicker" data-i18n="about.principal.kicker">অধ্যক্ষের বার্তা</div>
-                    <h2 data-i18n="about.principal.h2" data-i18n-html="true">শিক্ষার্থীদের ভবিষ্যতের<br>ভিত্তি নির্মাণ</h2>
-                    <p class="lead" data-i18n="about.principal.p1">
-                        ফুলপুর মহিলা ডিগ্রি কলেজ ১৯৯৪ সালে সকল রাজনৈতিক দলের মানুষের সম্মিলিত প্রচেষ্টায় প্রতিষ্ঠিত হয়, যার লক্ষ্য ছিল ফুলপুরের নারীদের পুরুষের সমকক্ষে উচ্চশিক্ষার সুযোগ দেওয়া।
-                    </p>
-                    <p class="body-text" data-i18n="about.principal.p2">
-                        ডিগ্রি প্রোগ্রাম (বিএ, বিএসএস, বিএসসি) ২০০৩-২০০৪ শিক্ষাবর্ষ থেকে শুরু হয় এবং এইচএসসি, ব্যবসায় ব্যবস্থাপনা ও প্রযুক্তি (বিএমটি) সহ ২০০৪-২০০৫ শিক্ষাবর্ষ থেকে চালু হয়। কলেজে অভিজ্ঞ শিক্ষকমণ্ডলী, সুশৃঙ্খল প্রশাসন, শক্তিশালী নিরাপত্তা, বড় কম্পিউটার ল্যাব, পাঠাগার এবং সিসিটিভি নজরদারি রয়েছে।
-                    </p>
-                    <p class="body-text" data-i18n="about.principal.p3">
-                        আমি আমাদের কলেজে প্রতিটি শিক্ষার্থী, অভিভাবক এবং দর্শনার্থীকে আন্তরিকভাবে স্বাগত জানাই। একসাথে, আমরা ফুলপুরের নারীদের জন্য একটি উজ্জ্বল আগামী গড়তে কাজ চালিয়ে যাব।
-                    </p>
-                    <div class="signature-block">
-                        <div class="sig-line"></div>
-                        <div class="sig-name" data-i18n="about.principal.name">রওশন আরা বেগম</div>
-                        <div class="sig-title" data-i18n="about.principal.title">অধ্যক্ষ, ফুলপুর মহিলা ডিগ্রি কলেজ</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ══════════════════ MISSION / VISION / VALUES ══════════════════ -->
-    <section class="section-padding section-alt">
-        <div class="container">
-            <div class="section-head reveal">
-                <div class="section-kicker" data-i18n="about.mvv.kicker">আমাদের ভিত্তি</div>
-                <h2 data-i18n="about.mvv.h2">লক্ষ্য, উদ্দেশ্য ও মূল্যবোধ</h2>
-                <p data-i18n="about.mvv.sub">যে নীতিগুলি আমাদের পরিচয় নির্ধারণ করে এবং আমাদের সমস্ত কাজকে পরিচালিত করে।</p>
-            </div>
-            <div class="mvv-grid">
-                <div class="mvv-card reveal">
-                    <div class="mvv-icon-wrap mvv-blue">
-                        <i class="fas fa-bullseye"></i>
-                    </div>
-                    <div class="mvv-label" data-i18n="about.mvv.mission.label">লক্ষ্য</div>
-                    <h3 data-i18n="about.mvv.mission.h3">আমাদের লক্ষ্য</h3>
-                    <p data-i18n="about.mvv.mission.p">ফুলপুর অঞ্চলের নারীদের মানসম্পন্ন ও অন্তর্ভুক্তিমূলক শিক্ষা প্রদান করা — তাদের জ্ঞান, মূল্যবোধ ও দক্ষতা দিয়ে সজ্জিত করা যাতে তারা একাডেমিক এবং পেশাগত জীবনে উৎকর্ষতা অর্জন করতে পারে।</p>
-                </div>
-                <div class="mvv-card reveal">
-                    <div class="mvv-icon-wrap mvv-gold">
-                        <i class="fas fa-eye"></i>
-                    </div>
-                    <div class="mvv-label" data-i18n="about.mvv.vision.label">উদ্দেশ্য</div>
-                    <h3 data-i18n="about.mvv.vision.h3">আমাদের উদ্দেশ্য</h3>
-                    <p data-i18n="about.mvv.vision.p">ময়মনসিংহ বিভাগের শীর্ষস্থানীয় মহিলা ডিগ্রি কলেজে পরিণত হওয়া — একাডেমিক উৎকর্ষতা, নৈতিক মূল্যবোধ এবং আমাদের প্রতিষ্ঠানে আসা প্রতিটি শিক্ষার্থীর সার্বিক ক্ষমতায়নের জন্য স্বীকৃত হওয়া।</p>
-                </div>
-                <div class="mvv-card reveal">
-                    <div class="mvv-icon-wrap mvv-green">
-                        <i class="fas fa-hand-holding-heart"></i>
-                    </div>
-                    <div class="mvv-label" data-i18n="about.mvv.values.label">মূল্যবোধ</div>
-                    <h3 data-i18n="about.mvv.values.h3">আমাদের মূল্যবোধ</h3>
-                    <p data-i18n="about.mvv.values.p">সততা, উৎকর্ষতা, সম্মান এবং সম্প্রদায়। আমরা সর্বোচ্চ নৈতিক মান বজায় রাখি, শৃঙ্খলা ও সহানুভূতি লালন করি এবং প্রতিটি শিক্ষার্থীর অনন্য সম্ভাবনা উদযাপন করি।</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ══════════════════ HISTORY TIMELINE ══════════════════ -->
-    <section class="section-padding">
-        <div class="container">
-            <div class="section-head reveal">
-                <div class="section-kicker" data-i18n="about.timeline.kicker">আমাদের যাত্রা</div>
-                <h2 data-i18n="about.timeline.h2">ইতিহাস ও মাইলফলক</h2>
-                <p data-i18n="about.timeline.sub">ফুলপুরে নারী শিক্ষায় অবদানের চার দশক।</p>
-            </div>
-            <div class="timeline">
-
-                <div class="tl-item tl-left reveal">
-                    <div class="tl-dot"></div>
-                    <div class="tl-card">
-                        <div class="tl-year">১৯৯৪</div>
-                        <h4 data-i18n="about.timeline.1994.h4">প্রতিষ্ঠা</h4>
-                        <p data-i18n="about.timeline.1994.p">ফুলপুর মহিলা ডিগ্রি কলেজ ময়মনসিংহ জেলার ফুলপুর এলাকার নারীদের মানসম্পন্ন উচ্চ মাধ্যমিক শিক্ষা প্রদানের লক্ষ্যে প্রতিষ্ঠিত হয়।</p>
-                    </div>
-                </div>
-
-                <div class="tl-item tl-right reveal">
-                    <div class="tl-dot"></div>
-                    <div class="tl-card">
-                        <div class="tl-year">২০০৩–০৪</div>
-                        <h4 data-i18n="about.timeline.2003.h4">ডিগ্রি প্রোগ্রাম শুরু</h4>
-                        <p data-i18n="about.timeline.2003.p">বিএ, বিএসএস এবং বিএসসি ডিগ্রি প্রোগ্রামগুলি ২০০৩-২০০৪ শিক্ষাবর্ষ থেকে শুরু হয়।</p>
-                    </div>
-                </div>
-
-                <div class="tl-item tl-left reveal">
-                    <div class="tl-dot"></div>
-                    <div class="tl-card">
-                        <div class="tl-year">২০০৪–০৫</div>
-                        <h4 data-i18n="about.timeline.2004.h4">এইচএসসি ও বিএমটি চালু</h4>
-                        <p data-i18n="about.timeline.2004.p">এইচএসসি, ব্যবসায় ব্যবস্থাপনা ও প্রযুক্তি (বিএমটি) সহ ২০০৪-২০০৫ শিক্ষাবর্ষ থেকে শুরু হয়।</p>
-                    </div>
-                </div>
-
-                <div class="tl-item tl-right reveal">
-                    <div class="tl-dot"></div>
-                    <div class="tl-card">
-                        <div class="tl-year">২০২৬</div>
-                        <h4 data-i18n="about.timeline.2026.h4">আধুনিক সুবিধাসমূহ</h4>
-                        <p data-i18n="about.timeline.2026.p">কলেজটি মহিলা শিক্ষার্থীদের জন্য অভিজ্ঞ শিক্ষকমণ্ডলী, শক্তিশালী নিরাপত্তা, একটি বড় কম্পিউটার ল্যাব, পাঠাগার এবং সিসিটিভি নজরদারি বজায় রেখে চলেছে।</p>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-
-
-
-<?php include '../includes/footer.php'; ?>
+require_once '../includes/staff-data.php';
+$principal = pmdc_staff_get_all()[0] ?? null;
+if (empty($principal['is_principal'])) $principal = null;
+$page = 'about'; $title = t('কলেজ পরিচিতি', 'About the college');
+$intro = t('ফুলপুর, ময়মনসিংহের মেয়েদের কলেজ, ১৯৯৪ সাল থেকে।', "The women's college of Phulpur, Mymensingh, since 1994.");
+include '../includes/header.php'; ?>
+<section<?= !empty($principal['photo']) ? ' class="about"' : '' ?>>
+    <?php if (!empty($principal['photo'])): ?><figure><img src="<?= BASE_URL . '/' . h($principal['photo']) ?>" alt=""></figure><?php endif; ?>
+    <div class="prose">
+        <h2><?= t('অধ্যক্ষের বার্তা', 'From the Principal') ?></h2>
+        <p><?= t('ফুলপুর মহিলা ডিগ্রি কলেজ ১৯৯৪ সালে সকল রাজনৈতিক দলের মানুষের সম্মিলিত প্রচেষ্টায় প্রতিষ্ঠিত হয়। লক্ষ্য ছিল, ফুলপুরের মেয়েরা যেন ছেলেদের সমান সুযোগে উচ্চশিক্ষা নিতে পারে।', 'Phulpur Mohila Degree College was founded in 1994 through the joint effort of people from every political party. The aim was for the girls of Phulpur to have the same chance of higher education as boys.') ?></p>
+        <p><?= t('বিএ, বিএসএস ও বিএসসি শুরু হয় ২০০৩-২০০৪ শিক্ষাবর্ষে। এইচএসসি এবং ব্যবসায় ব্যবস্থাপনা ও প্রযুক্তি (বিএমটি) শুরু হয় ২০০৪-২০০৫ শিক্ষাবর্ষে। কলেজে আছেন অভিজ্ঞ ও প্রশিক্ষিত শিক্ষক, সুশৃঙ্খল প্রশাসন, বড় কম্পিউটার ল্যাব, পাঠাগার এবং সিসিটিভি নজরদারি।', 'BA, BSS and BSc began in the 2003-2004 session. HSC, with Business Management and Technology (BMT), followed in 2004-2005. The college has experienced, trained teachers, an orderly administration, a large computer lab, a library and CCTV.') ?></p>
+        <p><?= t('প্রতিটি শিক্ষার্থী, অভিভাবক ও দর্শনার্থীকে আমি আন্তরিকভাবে স্বাগত জানাই।', 'I warmly welcome every student, parent and visitor.') ?></p>
+        <p><b><?= t('রওশন আরা বেগম', h($principal['name'] ?? 'Rowshan Ara Begum')) ?></b><br><?= t('অধ্যক্ষ', 'Principal') ?></p>
+    </div>
+</section>
+<h2><?= t('ইতিহাস', 'History') ?></h2>
+<ul class="rows prog"><?php foreach ([
+    ['1994', t('কলেজ প্রতিষ্ঠা', 'The college is founded')],
+    ['2003-04', t('বিএ, বিএসএস ও বিএসসি চালু', 'BA, BSS and BSc begin')],
+    ['2004-05', t('এইচএসসি ও বিএমটি চালু', 'HSC and BMT begin')],
+    [date('Y'), t('তিন বিভাগে এইচএসসি ও চারটি ডিগ্রি প্রোগ্রাম চলছে', 'Three HSC groups and four degree programmes')],
+] as [$y, $l]): ?><li><a><b><?= num($y) ?></b><span><?= $l ?></span></a></li><?php endforeach; ?></ul>
+<h2><?= t('আমাদের লক্ষ্য', 'What we work for') ?></h2>
+<ol class="steps">
+    <li><b><?= t('লক্ষ্য', 'Mission') ?></b><span><?= t('ফুলপুর অঞ্চলের মেয়েদের মানসম্পন্ন শিক্ষা দেওয়া, যাতে তারা পড়াশোনা ও পেশায় এগিয়ে যেতে পারে।', 'To give the girls of the Phulpur area a sound education that carries them on in study and work.') ?></span></li>
+    <li><b><?= t('উদ্দেশ্য', 'Vision') ?></b><span><?= t('পড়াশোনা ও নৈতিকতায় ময়মনসিংহ বিভাগের অগ্রণী মহিলা কলেজ হওয়া।', "To be a leading women's college of Mymensingh Division in learning and in conduct.") ?></span></li>
+    <li><b><?= t('মূল্যবোধ', 'Values') ?></b><span><?= t('সততা, শৃঙ্খলা, পরস্পরের প্রতি সম্মান ও সহানুভূতি।', 'Honesty, discipline, respect and care for one another.') ?></span></li>
+</ol>
+<?php include '../includes/footer.php';

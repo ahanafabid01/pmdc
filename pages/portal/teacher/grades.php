@@ -1,259 +1,65 @@
-<?php require_once '../../../includes/session_check.php'; ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Results | Teacher Portal | PMDC</title>
-    <meta name="description" content="Enter and manage student exam results — HSC and Degree programs.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css?v=<?= time() ?>">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/pages/portal/teacher/css/styles.css?v=2">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/pages/portal/teacher/css/dashboard.css?v=2">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/pages/portal/teacher/css/attendance.css?v=2">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/pages/portal/teacher/css/grades.css?v=2">
-    <script>
-        window.onerror = function(msg, url, line, col, error) {
-            alert("JS Error: " + msg + "\nURL: " + url + "\nLine: " + line);
-        };
-        window.addEventListener('unhandledrejection', function(event) {
-            alert("Unhandled Promise Rejection: " + event.reason);
-        });
-    </script>
-</head>
-<body>
-
-<div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-<aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-        <div class="logo"><i class="fas fa-school"></i><span>PMDC</span></div>
-        <div class="close-sidebar" id="closeSidebar"><i class="fas fa-times"></i></div>
-    </div>
-    <nav class="sidebar-nav">
-        <a href="<?= BASE_URL ?>/teacher"      class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
-        <a href="<?= BASE_URL ?>/teacher/attendance" class="nav-item"><i class="fas fa-clipboard-check"></i><span>Attendance</span></a>
-        <a href="<?= BASE_URL ?>/teacher/grades"     class="nav-item active"><i class="fas fa-graduation-cap"></i><span>Results</span></a>
-    </nav>
-    <div class="sidebar-footer">
-        <div class="user-avatar" id="sidebarAvatar">T</div>
-        <div class="user-info">
-            <div class="user-name t-name">Loading…</div>
-            <div class="user-role t-role">Teacher</div>
-        </div>
-    </div>
-</aside>
-
-<main class="main-content">
-
-    <header class="top-header">
-        <div class="header-left">
-            <button class="menu-toggle" id="menuToggle" aria-label="Open menu"><i class="fas fa-bars"></i></button>
-            <nav class="page-breadcrumb" aria-label="Breadcrumb">
-                <i class="fas fa-home"></i>
-                <i class="fas fa-chevron-right sep"></i>
-                <strong>Results</strong>
-            </nav>
-        </div>
-        <div class="header-right">
-            <button class="icon-btn" title="Notifications"><i class="far fa-bell"></i><span class="notification-dot"></span></button>
-            <button class="icon-btn" title="Messages"><i class="far fa-envelope"></i></button>
-            <img class="user-avatar-sm" id="headerAvatar"
-                 src="https://ui-avatars.com/api/?name=Teacher&background=2563eb&color=fff"
-                 alt="Teacher">
-            <a href="<?= BASE_URL ?>/admin/login" class="logout-btn" title="Logout">
-                <i class="fas fa-sign-out-alt"></i>
-                <span class="logout-text">Log Out</span>
-            </a>
-        </div>
-    </header>
-
-    <div class="content-area">
-
-        <!-- Page Header -->
-        <div class="page-header">
-            <div class="page-header-left">
-                <h1 class="page-title"><i class="fas fa-graduation-cap"></i> Result Management</h1>
-                <p class="page-subtitle">
-                    Each exam is <strong>independent</strong>.&nbsp;·&nbsp;
-                    Enter marks per subject per exam for each student.
-                </p>
-            </div>
-            <div class="page-header-actions">
-                <button class="btn-export" id="exportGradesBtn">
-                    <i class="fas fa-download"></i> Export CSV
-                </button>
-                <button class="btn-publish" id="publishBtn">
-                    <i class="fas fa-paper-plane"></i> Publish Results
-                </button>
-            </div>
-        </div>
-
-        <!-- Loading Banner -->
-        <div class="att-loading-banner" id="gradesLoadingBanner">
-            <i class="fas fa-spinner fa-spin"></i>
-            <span>Loading your assigned classes…</span>
-        </div>
-
-        <!-- No Programs Warning -->
-        <div class="att-no-programs" id="gradesNoPrograms" style="display:none;">
-            <i class="fas fa-exclamation-triangle"></i>
-            <div>
-                <strong>No programs assigned</strong>
-                <p>Contact your administrator to assign classes and programs to your account.</p>
-            </div>
-        </div>
-
-        <!-- Stats Grid — populated by JS -->
-        <div class="grades-stats-grid" id="gradesStatsGrid" style="display:none;">
-            <div class="gr-stat-card" style="--accent:#3182ce;">
-                <div class="gr-stat-icon" style="background:linear-gradient(135deg,#3182ce,#63b3ed);">
-                    <i class="fas fa-users"></i>
-                </div>
-                <div class="gr-stat-body">
-                    <div class="gr-stat-value" id="statTotalStudents">0</div>
-                    <div class="gr-stat-label">Total Students</div>
-                </div>
-            </div>
-            <div class="gr-stat-card" style="--accent:#38a169;">
-                <div class="gr-stat-icon" style="background:linear-gradient(135deg,#38a169,#68d391);">
-                    <i class="fas fa-book-open"></i>
-                </div>
-                <div class="gr-stat-body">
-                    <div class="gr-stat-value" id="statSubjectCount">0</div>
-                    <div class="gr-stat-label">My Subjects</div>
-                </div>
-            </div>
-            <div class="gr-stat-card" style="--accent:#d69e2e;">
-                <div class="gr-stat-icon" style="background:linear-gradient(135deg,#d69e2e,#f6ad55);">
-                    <i class="fas fa-university"></i>
-                </div>
-                <div class="gr-stat-body">
-                    <div class="gr-stat-value" id="statProgramCount">0</div>
-                    <div class="gr-stat-label">My Programs</div>
-                </div>
-            </div>
-            <div class="gr-stat-card" style="--accent:#7c3aed;">
-                <div class="gr-stat-icon" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);">
-                    <i class="fas fa-layer-group"></i>
-                </div>
-                <div class="gr-stat-body">
-                    <div class="gr-stat-value" id="statSectionCount">0</div>
-                    <div class="gr-stat-label">Sections</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Filters -->
-        <div class="card att-card" id="gradesFilterCard" style="display:none;">
-            <div class="card-header">
-                <h3><i class="fas fa-sliders-h"></i> Select Exam &amp; Subject</h3>
-            </div>
-            <div class="card-body att-pad">
-                <div class="att-filter-grid">
-                    <div class="att-field">
-                        <label>Exam</label>
-                        <select id="takeExam"><option value="">Loading…</option></select>
-                    </div>
-                    <div class="att-field">
-                        <label>Program</label>
-                        <select id="takeProgram"><option value="">Select Program</option></select>
-                    </div>
-                    <div class="att-field">
-                        <label>Subject</label>
-                        <select id="takeSubject"><option value="">Select Subject</option></select>
-                    </div>
-                    <div class="att-field">
-                        <label>Full Marks</label>
-                        <input type="number" id="takeMaxMarks" value="100" readonly>
-                    </div>
-                </div>
-                <button class="btn-att-primary" id="loadStudentsBtn">
-                    <i class="fas fa-users"></i> Load Students
-                </button>
-            </div>
-        </div>
-
-        <!-- Gradebook Table -->
-        <div class="card" id="gradebookCard" style="display:none;">
-            <div class="card-header">
-                <h3>
-                    <i class="fas fa-table"></i> Gradebook
-                    <span class="count-badge" id="gradeCount">0 students</span>
-                </h3>
-                <div class="gradebook-header-actions">
-                    <button class="btn-publish" id="publishBtn2">
-                        <i class="fas fa-paper-plane"></i> Publish
-                    </button>
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table class="grades-table" id="gradesTable">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Student</th>
-                            <th>Roll No</th>
-                            <th>Mark</th>
-                            <th class="exam-col-header">GPA</th>
-                            <th class="exam-col-header">Grade</th>
-                        </tr>
-                    </thead>
-                    <tbody id="gradesTableBody"></tbody>
-                </table>
-            </div>
-            <div class="table-footer">
-                <div class="table-info" id="gradeTableInfo">Loading…</div>
-                <div class="pagination" id="gradePagination"></div>
-            </div>
-        </div>
-
-        <!-- Empty State -->
-        <div class="grades-empty-state" id="gradesEmptyState" style="display:none;">
-            <i class="fas fa-user-graduate"></i>
-            <h3>No students enrolled yet</h3>
-            <p>Students will appear here once they are registered in the admin portal and assigned to your programs.</p>
-        </div>
-
-    </div><!-- /content-area -->
-</main>
-
-<!-- Save Status Toast -->
-<div class="toast" id="toast">
-    <i class="fas fa-info-circle"></i>
-    <span id="toastMsg">Saved!</span>
-</div>
-
-<!-- Publish Modal -->
-<div class="modal-overlay" id="publishModal">
-    <div class="modal-box modal-sm">
-        <div class="modal-header">
-            <h2><i class="fas fa-paper-plane"></i> Publish Results</h2>
-            <button class="modal-close" id="closePublishModal"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="modal-body">
-            <div class="publish-confirm">
-                <div class="publish-icon"><i class="fas fa-check-circle"></i></div>
-                <p>Publish results for <strong id="publishClassName">all classes</strong>? Students will be notified.</p>
-                <div class="form-actions">
-                    <button class="btn-cancel" id="cancelPublish">Cancel</button>
-                    <button class="btn-submit" id="confirmPublish">
-                        <i class="fas fa-paper-plane"></i> Confirm &amp; Publish
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="toast" id="toast">
-    <i class="fas fa-check-circle"></i>
-    <span id="toastMsg">Saved!</span>
-</div>
-
-<script>window.BASE_URL = "<?= BASE_URL ?>";</script>
-    <script src="<?= BASE_URL ?>/pages/portal/teacher/js/portal.js?v=2"></script>
-<script src="<?= BASE_URL ?>/pages/portal/teacher/js/grades.js?v=2"></script>
-</body>
-</html>
+<?php
+/** Marks entry. A teacher can only read or write marks for a subject and paper assigned to them. */
+require_once __DIR__ . '/../../../includes/session_check.php';
+require_once __DIR__ . '/../../../includes/grading.php';
+require_once __DIR__ . '/../shell.php';
+$uid    = (int)$user['id'];
+$exams  = q("SELECT * FROM exams WHERE status = 'active' ORDER BY id DESC")->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+$mine   = array_column(assignments_of($uid), null, 'id');
+$exam   = (int)get('exam'); $ex = $exams[$exam] ?? null;
+$aid    = (int)get('subject'); $a = $mine[$aid] ?? null;
+$students = $saved = []; $locked = false; $full = 100.0;
+if ($ex && $a) {
+    $prog = q('SELECT * FROM academics_programs WHERE id = ?', [$a['program_id']])->fetch();
+    $students = q('SELECT id, name, roll, section, optional_subject, fourth_subject FROM students WHERE year <> \'left\' AND program_id = ?' . ($ex['class_year'] ? ' AND year = ?' : '') . ' ORDER BY LENGTH(roll), roll', $ex['class_year'] ? [$a['program_id'], $ex['class_year']] : [$a['program_id']])->fetchAll();
+    $students = array_filter($students, fn($s) => takes_subject($s, $a['subject_name'], $prog));
+    $key    = [$exam, $a['program_id'], $a['subject_name'], $a['paper']];
+    $rows   = q('SELECT student_id, mark, full_marks, is_published FROM exam_marks WHERE exam_id = ? AND program_id = ? AND subject_name = ? AND paper = ?', $key)->fetchAll();
+    $saved  = array_column($rows, 'mark', 'student_id');
+    $locked = (bool)array_filter($rows, fn($r) => $r['is_published']);
+    $full   = (float)($rows[0]['full_marks'] ?? 100);
+}
+$entered = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $ex && $a) {
+    $full = (float)post('full'); $given = (array)($_POST['m'] ?? []); $errors = []; $clean = [];
+    if ($locked) $errors[] = 'These marks are submitted and locked. Ask the office to reopen them.';
+    if ($full < 1 || $full > 300) $errors[] = 'Full marks must be between 1 and 300.';
+    foreach ($students as $s) {
+        $v = is_string($given[$s['id']] ?? null) ? trim($given[$s['id']]) : '';
+        $entered[$s['id']] = $v;
+        if ($v !== '' && (!is_numeric($v) || $v < 0 || $v > $full)) $errors[] = "{$s['name']} (roll {$s['roll']}): the mark must be between 0 and " . (0 + $full) . '.';
+        $clean[$s['id']] = $v === '' ? null : (float)$v;
+    }
+    if (!$errors && $students) {
+        $submit = post('do') === 'submit';
+        db()->beginTransaction();
+        $ins = db()->prepare('INSERT INTO exam_marks (exam_id, student_id, program_id, subject_name, paper, teacher_id, mark, full_marks, is_published) VALUES (?,?,?,?,?,?,?,?,?)
+            ON DUPLICATE KEY UPDATE mark = VALUES(mark), full_marks = VALUES(full_marks), teacher_id = VALUES(teacher_id), is_published = VALUES(is_published)');
+        foreach ($clean as $id => $v) $ins->execute([$exam, $id, $a['program_id'], $a['subject_name'], $a['paper'], $uid, $v, $full, (int)$submit]);
+        audit($submit ? 'marks submitted' : 'marks draft saved', "{$ex['name']} / {$a['program_id']} / " . paper_label($a));
+        db()->commit();
+        flash($submit ? 'Marks submitted to the office and locked.' : 'Draft saved. Submit when every mark is final.');
+        go("teacher/grades?exam=$exam&subject=$aid");
+    }
+    foreach (array_slice($errors, 0, 5) as $e) flash($e, 'error');   // shown below, with the typed values kept
+}
+portal_open('Marks entry', 'grades', 'Save a draft at any time. Submitting locks the marks and sends them to the office.');
+?>
+<form class="p-filter" method="get">
+    <?= field('Exam', 'exam', ['' => 'Choose an exam'] + array_map(fn($e) => "{$e['name']} {$e['year']}" . ($e['class_year'] ? ' (' . YEARS[$e['class_year']] . ')' : ''), $exams), (string)$exam, 'data-autosubmit') ?>
+    <?= field('Subject', 'subject', ['' => 'Choose a subject'] + array_map(fn($x) => paper_label($x) . ', ' . (programs()[$x['program_id']] ?? ''), $mine), (string)$aid, 'data-autosubmit') ?>
+</form>
+<?php if (!$ex || !$a) { echo '<div class="p-card">' . empty_note(!$exams ? 'No exam is open for marks entry.' : (!$mine ? 'No subject is assigned to you.' : 'Choose an exam and a subject to begin.')) . '</div>'; portal_close(); exit; } ?>
+<form class="p-card" method="post">
+    <h2><?= h(paper_label($a)) ?>, <?= h("{$ex['name']} {$ex['year']}") ?> <?= $locked ? badge('Submitted and locked', 'ok') : ($saved ? badge('Draft', 'warn') : badge('Not started')) ?></h2>
+    <?php if (!$students) echo empty_note('No students take this subject in this class.'); else { ?>
+    <?= field('Full marks', 'full', 'number', (string)(0 + $full), 'min="1" max="300" step="0.5" required ' . ($locked ? 'disabled' : '') . ' style="max-width:140px"') ?>
+    <table class="p-table" style="margin:14px 0"><thead><tr><th>Roll</th><th>Name</th><th>Mark</th></tr></thead><tbody>
+    <?php foreach ($students as $s): $v = $entered[$s['id']] ?? (isset($saved[$s['id']]) ? (string)(0 + $saved[$s['id']]) : ''); ?>
+        <tr><td><?= h($s['roll']) ?></td><td><?= h($s['name']) ?></td><td><?php if ($locked) echo $v === '' ? badge('Absent', 'bad') : h($v); else { ?><input type="number" name="m[<?= h($s['id']) ?>]" value="<?= h($v) ?>" min="0" max="300" step="0.5" inputmode="decimal" aria-label="Mark for <?= h($s['name']) ?>"><?php } ?></td></tr>
+    <?php endforeach; ?></tbody></table>
+    <?php if (!$locked): ?><p class="p-empty">Leave a mark blank if the student was absent. An absent student fails the subject.</p>
+        <div class="p-actions"><button class="p-btn is-plain" type="submit" name="do" value="draft">Save draft</button><button class="p-btn" type="submit" name="do" value="submit" onclick="return confirm('Submit these marks? You will not be able to change them afterwards.')">Submit marks</button></div>
+    <?php endif; } ?>
+</form>
+<?php portal_close();

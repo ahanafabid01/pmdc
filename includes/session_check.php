@@ -1,26 +1,5 @@
 <?php
-require_once dirname(__DIR__) . '/includes/config.php';
-session_start();
-
-// Determine which portal is being accessed based on the URL path
-$currentPath = $_SERVER['REQUEST_URI'];
-$requiredRole = null;
-
-if (strpos($currentPath, '/admin/') !== false) {
-    $requiredRole = 'admin';
-} elseif (strpos($currentPath, '/teacher/') !== false) {
-    $requiredRole = 'teacher';
-}
-
-if (!isset($_SESSION['user_id']) || !isset($_SESSION['role'])) {
-    // Not logged in
-    header("Location: " . BASE_URL . "/admin/login");
-    exit;
-}
-
-if ($requiredRole && $_SESSION['role'] !== $requiredRole) {
-    // Logged in but wrong role
-    header("Location: " . BASE_URL . "/admin/login");
-    exit;
-}
-?>
+/** Portal guard. The folder the script lives in decides the required role, so no URL trick can bypass it. */
+require_once __DIR__ . '/config.php';
+$__dir  = str_replace('\\', '/', $_SERVER['SCRIPT_FILENAME']);
+$user   = preg_match('#/pages/portal/(admin|teacher|student)/#', $__dir, $__m) ? require_role($__m[1]) : require_role();

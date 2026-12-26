@@ -1,95 +1,33 @@
-﻿<?php
-$page       = 'rules-regulation';
-$page_group = 'academic';
-$page_title = 'Rules & Regulation | Phulpur Mohila Degree College';
-$page_css   = 'academic.css';
-$base_path  = '../';
-$last_updated = 'May 31, 2025';
-
-$ruleCategories = [
-    'Attendance Rules' => [
-        ['title'=>'Minimum Attendance Requirement',       'desc'=>'Every student must maintain a minimum of 75% attendance in all classes throughout the academic session. Failure to meet this requirement will result in cancellation of the student\'s examination form.'],
-        ['title'=>'Leave of Absence',                     'desc'=>'Students must apply for leave in writing through the proper channel (class teacher → head teacher → Principal) before being absent. Unnotified absences will be marked accordingly.'],
-        ['title'=>'Late Entry Policy',                    'desc'=>'Students arriving after 9:15 AM will be marked as late. Three late entries will be counted as one absent. Repeated late entry may result in disciplinary action.'],
-        ['title'=>'Record Maintenance',                   'desc'=>'Attendance records are maintained class-wise and made available to guardians upon request. Monthly attendance sheets are displayed on the notice board.'],
+<?php
+require_once '../includes/config.php';
+$rules = [
+    t('উপস্থিতি', 'Attendance') => [
+        [t('অন্তত ৭৫% উপস্থিতি', 'At least 75% attendance'), t('সব ক্লাসে অন্তত ৭৫% উপস্থিতি না থাকলে পরীক্ষার ফরম বাতিল হবে।', 'Below 75% in all classes, the examination form is cancelled.')],
+        [t('ছুটির আবেদন', 'Leave'), t('অনুপস্থিত থাকার আগে শ্রেণিশিক্ষকের মাধ্যমে অধ্যক্ষের কাছে লিখিত আবেদন করতে হবে।', 'Apply in writing before being absent, through the class teacher to the Principal.')],
+        [t('দেরিতে আসা', 'Late arrival'), t('সকাল ৯:১৫-এর পরে এলে দেরি ধরা হবে। তিন দিন দেরি মানে এক দিন অনুপস্থিত।', 'Arriving after 9:15 am counts as late. Three late arrivals count as one absence.')],
+        [t('উপস্থিতির হিসাব', 'Records'), t('প্রতি মাসের উপস্থিতি নোটিশ বোর্ডে দেওয়া হয়। অভিভাবক চাইলে দেখতে পারেন।', 'Monthly attendance is posted on the notice board. Guardians may ask to see it.')],
     ],
-    'Examination Rules' => [
-        ['title'=>'Identity Card is Mandatory',           'desc'=>'Students must bring their valid college identity card and admit card (where applicable) to all examinations. Entry will be denied without proper identification.'],
-        ['title'=>'No Electronic Devices',                'desc'=>'Mobile phones, smartwatches, earphones, or any electronic communication device are strictly prohibited in the examination hall. Possession will result in immediate disqualification.'],
-        ['title'=>'Anti-Unfair Means Policy',             'desc'=>'Any form of cheating, copying, or possession of unauthorized material during examination is a serious offence. Such students will be expelled from the hall and may face suspension.'],
-        ['title'=>'Seating Arrangement',                  'desc'=>'Students must sit according to the seating plan announced before the examination. Changing seats without permission is not allowed.'],
-        ['title'=>'Exam Hall Conduct',                    'desc'=>'Students must maintain silence in the examination hall. Communicating with other examinees or disturbing the invigilation team is strictly prohibited.'],
+    t('পরীক্ষা', 'Exams') => [
+        [t('পরিচয়পত্র ও প্রবেশপত্র', 'ID card and admit card'), t('দুটোই সঙ্গে আনতে হবে। না থাকলে পরীক্ষার হলে ঢোকা যাবে না।', 'Bring both. Without them you cannot enter the hall.')],
+        [t('মোবাইল ও যন্ত্র নিষেধ', 'No phones or devices'), t('মোবাইল, স্মার্টওয়াচ বা ইয়ারফোন সঙ্গে থাকলে পরীক্ষা বাতিল হবে।', 'Having a phone, smartwatch or earphones in the hall means disqualification.')],
+        [t('নকল', 'Cheating'), t('নকল বা অননুমোদিত কাগজ পাওয়া গেলে হল থেকে বহিষ্কার করা হবে, সাময়িক বরখাস্তও হতে পারে।', 'Copying or carrying unauthorised papers means expulsion from the hall and possible suspension.')],
+        [t('আসন', 'Seating'), t('আসন পরিকল্পনা অনুযায়ী বসতে হবে। অনুমতি ছাড়া আসন বদলানো যাবে না।', 'Sit by the seating plan. Do not change seats without permission.')],
+        [t('হলে নীরবতা', 'Silence'), t('অন্য পরীক্ষার্থীর সঙ্গে কথা বলা বা পরিদর্শকের কাজে বাধা দেওয়া নিষেধ।', 'Do not talk to others or disturb the invigilators.')],
     ],
-    'Conduct & Discipline' => [
-        ['title'=>'Respect for Faculty and Staff',        'desc'=>'Students are required to show respect to all teachers, administrative staff, and fellow students at all times. Rude or disrespectful behavior will not be tolerated.'],
-        ['title'=>'Use of Mobile Phones',                 'desc'=>'Mobile phones must be switched off or kept on silent mode during classes and college events. Usage of phones in classrooms is strictly prohibited.'],
-        ['title'=>'Campus Cleanliness',                   'desc'=>'Students are responsible for maintaining cleanliness on campus. Littering, vandalism, or damage to college property is a punishable offence.'],
-        ['title'=>'Ragging & Harassment Policy',          'desc'=>'Ragging, bullying, or any form of physical or verbal harassment of students is strictly prohibited and will lead to immediate disciplinary action including expulsion.'],
-        ['title'=>'Political Activity',                   'desc'=>'No political meetings, rallies, or activities of political parties are permitted on campus. Students participating in such activities will face disciplinary proceedings.'],
+    t('আচরণ', 'Conduct') => [
+        [t('সম্মান', 'Respect'), t('শিক্ষক, কর্মচারী ও সহপাঠীদের সঙ্গে সবসময় সম্মানের সঙ্গে আচরণ করতে হবে।', 'Treat teachers, staff and fellow students with respect at all times.')],
+        [t('মোবাইল ফোন', 'Mobile phones'), t('ক্লাস ও অনুষ্ঠানের সময় বন্ধ বা নীরব রাখতে হবে। শ্রেণিকক্ষে ব্যবহার নিষেধ।', 'Off or silent during classes and events. No use in the classroom.')],
+        [t('পরিচ্ছন্নতা', 'Cleanliness'), t('ক্যাম্পাস পরিষ্কার রাখতে হবে। কলেজের সম্পদ নষ্ট করা শাস্তিযোগ্য।', 'Keep the campus clean. Damaging college property is punishable.')],
+        [t('র‍্যাগিং ও হয়রানি', 'Ragging and harassment'), t('যেকোনো শারীরিক বা মৌখিক হয়রানি নিষেধ। এর শাস্তি বহিষ্কার পর্যন্ত হতে পারে।', 'Any physical or verbal harassment is forbidden and can lead to expulsion.')],
+        [t('রাজনীতি', 'Politics'), t('ক্যাম্পাসে রাজনৈতিক সভা, মিছিল বা দলীয় কার্যক্রম নিষেধ।', 'No political meetings, rallies or party activity on campus.')],
     ],
-    'Library Rules' => [
-        ['title'=>'Borrowing Policy',                     'desc'=>'Students may borrow up to 2 books at a time for a period of 7 days. Books must be returned on time. A fine of BDT 2 per day per book will be charged for late returns.'],
-        ['title'=>'Library Silence',                      'desc'=>'The library is a quiet study area. Conversations, phone calls, or any loud activity is prohibited inside the library premises.'],
-        ['title'=>'Damage to Library Books',              'desc'=>'Marking, tearing, or damaging library books will result in the student bearing the full replacement cost of the book in addition to a penalty.'],
+    t('পাঠাগার', 'Library') => [
+        [t('বই ধার', 'Borrowing'), t('একবারে ২টি বই, ৭ দিনের জন্য। দেরি হলে প্রতি বইয়ে দিনে ২ টাকা জরিমানা।', 'Two books at a time, for 7 days. The fine is BDT 2 per book per day.')],
+        [t('নীরবতা', 'Quiet'), t('পাঠাগারে কথা বলা বা ফোন ধরা যাবে না।', 'No talking or phone calls in the library.')],
+        [t('বইয়ের ক্ষতি', 'Damage'), t('বই নষ্ট করলে পুরো দাম ও জরিমানা দিতে হবে।', 'If you damage a book you pay its full price and a penalty.')],
     ],
 ];
-
+$page = 'rules-regulation'; $title = t('নিয়ম ও বিধিমালা', 'Rules'); $intro = t('ভর্তির দিন থেকে প্রত্যেক শিক্ষার্থীর জন্য প্রযোজ্য।', 'These apply to every student from the day of admission.');
 include '../includes/header.php';
-?>
-
-    <section class="page-hero">
-        <div class="container ph-content">
-
-            <div class="ph-kicker reveal">
-                <span class="show-en">Academic Info</span>
-                <span class="show-bn">একাডেমিক তথ্য</span>
-            </div>
-            <h1 class="reveal">
-                <span class="show-en">Rules &amp; Regulation</span>
-                <span class="show-bn">নিয়ম ও বিধিমালা</span>
-            </h1>
-            <p class="reveal">College rules and regulations that every student must follow</p>
-        </div>
-    </section>
-
-    <div class="ai-page">
-        <div class="container">
-
-            <div class="ai-top-row">
-                <span class="ai-session-label"><i class="fas fa-gavel"></i> All students are bound by these regulations upon enrollment</span>
-                <div class="ai-meta-row">
-                    <span class="ai-last-updated">Last Updated: <?php echo $last_updated; ?></span>
-                </div>
-            </div>
-
-            <?php $globalNum = 1; foreach ($ruleCategories as $catName => $rules): ?>
-            <div class="ai-content-section reveal" style="margin-bottom:32px;">
-                <h2>
-                    <?php
-                    $icon = match($catName) {
-                        'Attendance Rules'       => 'fas fa-clipboard-check',
-                        'Examination Rules'      => 'fas fa-pen-alt',
-                        'Conduct & Discipline'   => 'fas fa-shield-alt',
-                        'Library Rules'          => 'fas fa-book',
-                        default                  => 'fas fa-list',
-                    };
-                    ?><i class="<?php echo $icon; ?>"></i> <?php echo htmlspecialchars($catName); ?>
-                </h2>
-                <div class="ai-rule-list">
-                    <?php foreach ($rules as $r): ?>
-                    <div class="ai-rule-item">
-                        <div class="ai-rule-num"><?php echo $globalNum++; ?></div>
-                        <div class="ai-rule-body">
-                            <div class="ai-rule-title"><?php echo htmlspecialchars($r['title']); ?></div>
-                            <div class="ai-rule-desc"><?php echo htmlspecialchars($r['desc']); ?></div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-            <?php endforeach; ?>
-
-        </div>
-    </div>
-
-<?php include '../includes/footer.php'; ?>
+foreach ($rules as $group => $list): ?><h2><?= $group ?></h2><ol class="steps"><?php foreach ($list as [$a, $b]): ?><li><b><?= $a ?></b><span><?= $b ?></span></li><?php endforeach; ?></ol><?php endforeach;
+include '../includes/footer.php';

@@ -1,0 +1,145 @@
+-- PMDC schema. Safe to run again: it only adds what is missing.
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(20) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS student_id VARCHAR(50) NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS staff_id INT UNSIGNED NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active TINYINT(1) NOT NULL DEFAULT 1;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_version INT UNSIGNED NOT NULL DEFAULT 1;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login DATETIME NULL;
+CREATE INDEX IF NOT EXISTS idx_users_student ON users (student_id);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(190) NOT NULL, ip VARCHAR(45) NOT NULL,
+  attempted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (attempted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NULL, action VARCHAR(80) NOT NULL, detail VARCHAR(500) NOT NULL DEFAULT '', ip VARCHAR(45) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key VARCHAR(50) PRIMARY KEY, setting_value TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO site_settings VALUES
+  ('phone','01712-227983'), ('email','pmdc@edu.bd'), ('address','Phulpur, Mymensingh, Bangladesh'), ('facebook',''), ('youtube','');
+
+ALTER TABLE students ADD COLUMN IF NOT EXISTS program_type VARCHAR(10) NOT NULL DEFAULT 'hsc';
+ALTER TABLE students ADD COLUMN IF NOT EXISTS program_id VARCHAR(50) NOT NULL DEFAULT '';
+ALTER TABLE students ADD COLUMN IF NOT EXISTS fourth_subject VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN IF NOT EXISTS registration_ref VARCHAR(30) NULL;
+ALTER TABLE students MODIFY optional_subject VARCHAR(255) NULL;
+UPDATE students SET program_id = CASE LOWER(academic_group)
+  WHEN 'science' THEN 'hsc-science' WHEN 'humanities' THEN 'hsc-humanities' WHEN 'business' THEN 'hsc-business' WHEN 'commerce' THEN 'hsc-business'
+  WHEN 'ba' THEN 'deg-ba' WHEN 'bss' THEN 'deg-bss' WHEN 'bsc' THEN 'deg-bsc' WHEN 'bmt' THEN 'deg-bmt' ELSE '' END
+  WHERE program_id = '';
+CREATE INDEX IF NOT EXISTS idx_students_class ON students (program_id, year, section);
+CREATE INDEX IF NOT EXISTS idx_students_roll ON students (roll);
+
+CREATE TABLE IF NOT EXISTS teacher_assignments (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL, program_id VARCHAR(50) NOT NULL, subject_name VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE teacher_assignments ADD COLUMN IF NOT EXISTS paper VARCHAR(10) NULL;
+UPDATE teacher_assignments SET paper = '' WHERE paper IS NULL;
+ALTER TABLE teacher_assignments MODIFY paper VARCHAR(10) NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX IF NOT EXISTS uq_assignment ON teacher_assignments (user_id, program_id, subject_name(120), paper);
+
+CREATE TABLE IF NOT EXISTS exams (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(150) NOT NULL, year VARCHAR(20) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'active',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE exams ADD COLUMN IF NOT EXISTS class_year VARCHAR(20) NOT NULL DEFAULT '';
+ALTER TABLE exams ADD COLUMN IF NOT EXISTS admit_cards TINYINT(1) NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS exam_schedule (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  exam_id INT UNSIGNED NOT NULL, program_id VARCHAR(50) NOT NULL DEFAULT '',
+  subject VARCHAR(255) NOT NULL, exam_date DATE NOT NULL, start_time TIME NOT NULL, end_time TIME NOT NULL, room VARCHAR(60) NOT NULL DEFAULT '',
+  FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS exam_marks (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  exam_id INT UNSIGNED NOT NULL, student_id VARCHAR(50) NOT NULL, program_id VARCHAR(50) NOT NULL,
+  subject_name VARCHAR(255) NOT NULL, teacher_id INT UNSIGNED NOT NULL,
+  mark DECIMAL(6,2) NULL, full_marks DECIMAL(6,2) NOT NULL DEFAULT 100, is_published TINYINT(1) NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE exam_marks ADD COLUMN IF NOT EXISTS paper VARCHAR(10) NOT NULL DEFAULT '';
+ALTER TABLE exam_marks MODIFY student_id VARCHAR(50) NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_mark ON exam_marks (exam_id, student_id, subject_name(120), paper);
+
+CREATE TABLE IF NOT EXISTS exam_releases (
+  exam_id INT UNSIGNED NOT NULL, program_id VARCHAR(50) NOT NULL, is_released TINYINT(1) NOT NULL DEFAULT 0, released_at DATETIME NULL,
+  PRIMARY KEY (exam_id, program_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS attendance_records (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  teacher_user_id INT UNSIGNED NOT NULL, program_id VARCHAR(50) NOT NULL, academic_group VARCHAR(50) NOT NULL DEFAULT '',
+  year VARCHAR(20) NOT NULL, section VARCHAR(20) NOT NULL, period TINYINT UNSIGNED NOT NULL DEFAULT 1, att_date DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_attendance ON attendance_records (teacher_user_id, program_id, year, section, period, att_date);
+CREATE TABLE IF NOT EXISTS attendance_statuses (
+  record_id INT UNSIGNED NOT NULL, student_id VARCHAR(50) NOT NULL, status VARCHAR(10) NOT NULL DEFAULT 'present',
+  INDEX (student_id), INDEX (record_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+ALTER TABLE attendance_statuses MODIFY student_id VARCHAR(50) NOT NULL;
+
+CREATE TABLE IF NOT EXISTS class_routine (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  program_id VARCHAR(50) NOT NULL, year VARCHAR(20) NOT NULL, section VARCHAR(20) NOT NULL DEFAULT '',
+  day TINYINT UNSIGNED NOT NULL COMMENT '0=Sunday', start_time TIME NOT NULL, end_time TIME NOT NULL,
+  subject VARCHAR(255) NOT NULL, teacher_user_id INT UNSIGNED NULL, room VARCHAR(60) NOT NULL DEFAULT '',
+  INDEX (program_id, year), INDEX (teacher_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS materials (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  teacher_user_id INT UNSIGNED NOT NULL, program_id VARCHAR(50) NOT NULL, year VARCHAR(20) NOT NULL, section VARCHAR(20) NOT NULL DEFAULT '',
+  subject VARCHAR(255) NOT NULL, kind ENUM('material','assignment') NOT NULL, title VARCHAR(200) NOT NULL, body TEXT NOT NULL,
+  file_path VARCHAR(255) NULL, file_name VARCHAR(255) NULL, due_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (program_id, year)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS submissions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  material_id INT UNSIGNED NOT NULL, student_id VARCHAR(50) NOT NULL,
+  note TEXT NOT NULL, file_path VARCHAR(255) NULL, file_name VARCHAR(255) NULL,
+  submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, mark VARCHAR(20) NOT NULL DEFAULT '', feedback TEXT NULL,
+  UNIQUE KEY (material_id, student_id), FOREIGN KEY (material_id) REFERENCES materials(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS leave_requests (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_id VARCHAR(50) NOT NULL, from_date DATE NOT NULL, to_date DATE NOT NULL, reason TEXT NOT NULL,
+  status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending', reviewed_by INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (student_id), INDEX (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS fees (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  student_id VARCHAR(50) NOT NULL, title VARCHAR(150) NOT NULL, amount DECIMAL(10,2) NOT NULL, due_date DATE NOT NULL,
+  paid_at DATE NULL, method VARCHAR(30) NOT NULL DEFAULT '', reference VARCHAR(80) NOT NULL DEFAULT '', received_by INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (student_id), INDEX (paid_at), UNIQUE KEY uq_fee (student_id, title, due_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS holidays (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name_en VARCHAR(150) NOT NULL, name_bn VARCHAR(200) NOT NULL DEFAULT '', date DATE NOT NULL, type ENUM('govt','college','religious') NOT NULL DEFAULT 'govt',
+  UNIQUE KEY (date, name_en)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE pmdc_announcements ADD COLUMN IF NOT EXISTS audience VARCHAR(10) NOT NULL DEFAULT 'public';
