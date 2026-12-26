@@ -126,5 +126,5 @@ function notice_kind(string $c): string {
 }
 /** Rows of the notice list, used on the home page and the notices page. */
 function notice_rows(array $list): void { ?>
-<ul class="rows"><?php foreach ($list as $n): ?><li class="notice" data-kind="<?= h($n['category']) ?>"><a href="<?= h(notice_url($n)) ?>"><time datetime="<?= h($n['date']) ?>"><?= ldate($n['date'], date('Y') === substr($n['date'], 0, 4) ? 'j F' : 'j F Y') ?></time><b><?= h($n['title']) ?></b><small><?= h(notice_kind($n['category'])) ?></small></a></li><?php endforeach; ?></ul>
+<ul class="notices"><?php foreach ($list as $n): ?><li data-kind="<?= h($n['category']) ?>"><a href="<?= h(notice_url($n)) ?>"><time class="day" datetime="<?= h($n['date']) ?>"><b><?= ldate($n['date'], 'j') ?></b><span><?= ldate($n['date'], lang() === 'en' ? 'M' : 'F') ?></span></time><span class="n-text"><b><?= h($n['title']) ?></b><small><?= h(notice_kind($n['category'])) ?><?= date('Y') === substr($n['date'], 0, 4) ? '' : ' · ' . ldate($n['date'], 'Y') ?></small></span></a></li><?php endforeach; ?></ul>
 <?php }

@@ -7,7 +7,7 @@ $announcement = $all[$at]; $older = $all[$at + 1] ?? null; $newer = $all[$at - 1
 $page = 'announcements'; $title = $announcement['title'];
 $page_meta_description = mb_strimwidth(trim(preg_replace('/\s+/u', ' ', $announcement['body'])), 0, 155, '…');
 include '../includes/header.php'; ?>
-<p class="article-meta"><time datetime="<?= h($announcement['date']) ?>"><?= ldate($announcement['date']) ?></time>, <?= h(notice_kind($announcement['category'])) ?></p>
+<p class="article-meta"><?= icon('calendar') ?><time datetime="<?= h($announcement['date']) ?>"><?= ldate($announcement['date']) ?></time>, <?= h(notice_kind($announcement['category'])) ?></p>
 <article class="article">
     <?php foreach (preg_split('/\R{2,}/', trim($announcement['body'])) as $p): ?><p><?= nl2br(h(trim($p))) ?></p><?php endforeach; ?>
     <?php if ($file): ?><div class="attach"><?php if (($file['type'] ?? '') === 'image'): ?><img src="<?= h($file['url']) ?>" alt="<?= h($file['name']) ?>"><?php endif; ?><b><?= h($file['name'] ?? '') ?></b><a class="btn btn-ghost" href="<?= h($file['url'] ?? '#') ?>" target="_blank" rel="noopener"><?= t('ফাইল খুলুন', 'Open file') ?></a></div><?php endif; ?>

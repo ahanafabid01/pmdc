@@ -4,10 +4,10 @@ $page = 'contact'; $title = t('যোগাযোগ', 'Contact'); $intro = t('�
 include '../includes/header.php'; ?>
 <div class="contact">
     <dl>
-        <div><dt><?= t('ঠিকানা', 'Address') ?></dt><dd><?= h(t('ফুলপুর, ময়মনসিংহ', setting('address'))) ?></dd></div>
-        <div><dt><?= t('অফিস খোলা', 'Office open') ?></dt><dd><?= t('রবি থেকে বৃহস্পতি', 'Sunday to Thursday') ?></dd></div>
-        <?php if ($site_phone): ?><div><dt><?= t('ফোন, অধ্যক্ষ', 'Phone, Principal') ?></dt><dd><a href="tel:<?= h($site_tel) ?>"><?= h($site_phone) ?></a></dd></div><?php endif; ?>
-        <?php if ($site_email): ?><div><dt><?= t('ইমেইল', 'Email') ?></dt><dd><a href="mailto:<?= h($site_email) ?>"><?= h($site_email) ?></a></dd></div><?php endif; ?>
+        <div><span class="icon-box"><?= icon('pin') ?></span><dt><?= t('ঠিকানা', 'Address') ?></dt><dd><?= h(t('ফুলপুর, ময়মনসিংহ', setting('address'))) ?></dd></div>
+        <div><span class="icon-box"><?= icon('clock') ?></span><dt><?= t('অফিস খোলা', 'Office open') ?></dt><dd><?= t('রবি থেকে বৃহস্পতি', 'Sunday to Thursday') ?></dd></div>
+        <?php if ($site_phone): ?><div><span class="icon-box"><?= icon('phone') ?></span><dt><?= t('ফোন, অধ্যক্ষ', 'Phone, Principal') ?></dt><dd><a href="tel:<?= h($site_tel) ?>"><?= h($site_phone) ?></a></dd></div><?php endif; ?>
+        <?php if ($site_email): ?><div><span class="icon-box"><?= icon('mail') ?></span><dt><?= t('ইমেইল', 'Email') ?></dt><dd><a href="mailto:<?= h($site_email) ?>"><?= h($site_email) ?></a></dd></div><?php endif; ?>
     </dl>
     <div>
         <form class="form" id="contactForm">

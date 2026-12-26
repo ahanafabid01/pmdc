@@ -5,7 +5,7 @@ $intro = t('এইচএসসিতে তিনটি বিভাগ, ডি�
 include '../includes/header.php';
 foreach (['hsc' => t('এইচএসসি', 'HSC'), 'degree' => t('ডিগ্রি', 'Degree')] as $type => $label): ?>
 <h2><?= $label ?></h2>
-<ul class="rows prog"><?php foreach (pmdc_academics_get_all($type) as $p): ?><li><a href="<?= BASE_URL . "/$type-program#" . h($p['id']) ?>"><b><?= h(program_name($p)) ?></b><span><?= h(implode(', ', array_unique(array_map('t_pair', $p['optional'] ?: $p['compulsory'])))) ?></span></a></li><?php endforeach; ?></ul>
+<div class="cards"><?php foreach (pmdc_academics_get_all($type) as $p): ?><a class="prog-card" href="<?= BASE_URL . "/$type-program#" . h($p['id']) ?>"><b><?= h(program_name($p)) ?></b><span><?= h(implode(', ', array_unique(array_map('t_pair', $p['optional'] ?: $p['compulsory'])))) ?></span><em><?= t('বিষয় দেখুন', 'See subjects') ?><?= icon('arrow') ?></em></a><?php endforeach; ?></div>
 <?php endforeach; ?>
 <h2><?= t('বছরে কোন পরীক্ষা', 'Exams in each year') ?></h2>
 <div class="scroll"><table class="table table-text"><thead><tr><th><?= t('শ্রেণি', 'Class') ?></th><th><?= t('পরীক্ষা', 'Exams') ?></th><th><?= t('মনে রাখুন', 'Remember') ?></th></tr></thead><tbody>
